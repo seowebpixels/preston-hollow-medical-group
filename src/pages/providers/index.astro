@@ -1,0 +1,171 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { PRACTITIONERS, LOCATIONS } from '../../data/clinicData';
+
+const specialties = [...new Set(PRACTITIONERS.map((p) => p.specialty))];
+const languages = [...new Set(PRACTITIONERS.flatMap((p) => p.languages))];
+---
+
+<Layout
+  title="Practitioner Directory | Preston Hollow Medical Group — Dallas & Plano Physicians"
+  description="Filter our board-certified family medicine, internal medicine, pediatrics, endocrinology, and women’s health clinicians by specialty, language, location, and availability."
+>
+  <section class="bg-clinical-navy text-white py-14 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Clinical Roster</span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold mt-2">Find Your Physician or Specialist</h1>
+      <p class="text-slate-300 mt-3 max-w-2xl text-lg">
+        Filter by medical specialty, clinic location, spoken language, or new-patient availability to match with the right clinician.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 bg-clinical-bg border-b border-clinical-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-clinical-border p-5 shadow-xs grid sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+        <div>
+          <label for="filter-specialty" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Specialty</label>
+          <select id="filter-specialty" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium">
+            <option value="all">All Specialties</option>
+            {specialties.map((s) => <option value={s}>{s}</option>)}
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-location" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Location / Mode</label>
+          <select id="filter-location" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium">
+            <option value="all">All Locations &amp; Telehealth</option>
+            {LOCATIONS.map((l) => <option value={l.id}>{l.shortName}</option>)}
+            <option value="telehealth">Video Telehealth</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="filter-language" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Language</label>
+          <select id="filter-language" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium">
+            <option value="all">Any Language</option>
+            {languages.map((lang) => <option value={lang}>{lang}</option>)}
+          </select>
+        </div>
+
+        <div class="flex items-center h-[42px]">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer text-sm font-semibold text-clinical-navy">
+            <input id="filter-new-patients" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-clinical-teal focus:ring-clinical-teal" />
+            Accepting New Patients Only
+          </label>
+        </div>
+
+        <div>
+          <button id="reset-filters" type="button" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+      <p id="results-count" class="text-sm font-semibold text-slate-600 mt-6">
+        Showing {PRACTITIONERS.length} of {PRACTITIONERS.length} clinicians
+      </p>
+
+      <!-- Practitioner Cards -->
+      <div id="provider-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-7 mt-5">
+        {PRACTITIONERS.map((doc) => (
+          <article
+            class="provider-card rounded-2xl border border-clinical-border bg-white p-6 shadow-xs flex flex-col justify-between"
+            data-specialty={doc.specialty}
+            data-locations={doc.locations.join(',')}
+            data-languages={doc.languages.join(',')}
+            data-new={String(doc.acceptingNewPatients)}
+          >
+            <div>
+              <div class="flex items-center gap-4">
+                <div class={`w-16 h-16 rounded-2xl ${doc.accentColor} text-white font-extrabold text-xl flex items-center justify-center shrink-0`}>
+                  {doc.initials}
+                </div>
+                <div>
+                  <h2 class="text-lg font-extrabold text-clinical-navy">
+                    <a href={`/providers/${doc.slug}/`} class="hover:text-clinical-teal transition-colors">
+                      {doc.name}, {doc.credentials}
+                    </a>
+                  </h2>
+                  <p class="text-xs font-bold text-clinical-teal-dark">{doc.specialty}</p>
+                  <p class="text-xs text-slate-500 mt-0.5 tabular-nums">NPI: {doc.npi}</p>
+                </div>
+              </div>
+
+              <p class="text-sm text-slate-600 mt-4 leading-relaxed">{doc.bio}</p>
+
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                {doc.subspecialties.map((sub) => (
+                  <span class="text-[11px] font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">
+                    {sub}
+                  </span>
+                ))}
+              </div>
+
+              <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                <p><strong class="text-clinical-navy">Board Cert:</strong> {doc.boardCertifications[0]}</p>
+                <p><strong class="text-clinical-navy">Languages:</strong> {doc.languages.join(', ')}</p>
+                <p><strong class="text-clinical-navy">Clinics:</strong> {doc.locations.map((l) => l === 'preston-hollow' ? 'Dallas' : l === 'plano-legacy' ? 'Plano' : 'Telehealth').join(' • ')}</p>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+              <a href={`/providers/${doc.slug}/`} class="text-xs font-bold text-slate-700 hover:text-clinical-navy underline">
+                Full Credentials
+              </a>
+              <a
+                href={`/appointments/?provider=${doc.slug}`}
+                class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors"
+              >
+                Book Appointment
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const specEl = document.getElementById('filter-specialty') as HTMLSelectElement;
+  const locEl = document.getElementById('filter-location') as HTMLSelectElement;
+  const langEl = document.getElementById('filter-language') as HTMLSelectElement;
+  const newEl = document.getElementById('filter-new-patients') as HTMLInputElement;
+  const resetBtn = document.getElementById('reset-filters');
+  const cards = document.querySelectorAll<HTMLElement>('.provider-card');
+  const countEl = document.getElementById('results-count');
+
+  function applyFilters() {
+    const spec = specEl.value;
+    const loc = locEl.value;
+    const lang = langEl.value;
+    const onlyNew = newEl.checked;
+    let visible = 0;
+
+    cards.forEach((card) => {
+      const matchSpec = spec === 'all' || card.dataset.specialty === spec;
+      const matchLoc = loc === 'all' || (card.dataset.locations || '').split(',').includes(loc);
+      const matchLang = lang === 'all' || (card.dataset.languages || '').split(',').includes(lang);
+      const matchNew = !onlyNew || card.dataset.new === 'true';
+
+      const show = matchSpec && matchLoc && matchLang && matchNew;
+      card.style.display = show ? 'flex' : 'none';
+      if (show) visible++;
+    });
+
+    if (countEl) {
+      countEl.textContent = `Showing ${visible} of ${cards.length} clinicians`;
+    }
+  }
+
+  [specEl, locEl, langEl, newEl].forEach((el) => el?.addEventListener('change', applyFilters));
+  resetBtn?.addEventListener('click', () => {
+    specEl.value = 'all';
+    locEl.value = 'all';
+    langEl.value = 'all';
+    newEl.checked = false;
+    applyFilters();
+  });
+</script>

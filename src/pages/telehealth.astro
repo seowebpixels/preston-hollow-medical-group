@@ -1,0 +1,80 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PRACTITIONERS } from '../data/clinicData';
+
+const telehealthDocs = PRACTITIONERS.filter((p) => p.telehealthEnabled);
+---
+
+<Layout
+  title="Texas Video Telehealth Visits | Preston Hollow Medical Group"
+  description="Same-day and scheduled HIPAA-encrypted video telehealth consultations for patients physically located anywhere in Texas."
+>
+  <section class="bg-clinical-navy text-white py-14 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Virtual Care Across Texas</span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold mt-2">Texas Video Telehealth</h1>
+      <p class="text-slate-300 mt-3 max-w-2xl text-lg">
+        Connect face-to-face with your Preston Hollow Medical Group clinician via encrypted HD video for acute care, lab reviews, chronic disease check-ins, and medication adjustments.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-4">
+        <a href="/appointments/?mode=telehealth" class="bg-clinical-teal hover:bg-clinical-teal-dark text-white font-bold px-6 py-3.5 rounded-xl text-sm">
+          Book a Video Telehealth Visit
+        </a>
+        <a href="/patient-portal/" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-semibold px-6 py-3.5 rounded-xl text-sm">
+          Open Waiting Room Demo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-14 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-3 gap-8">
+      <div class="rounded-2xl border border-clinical-border p-6 bg-clinical-bg/60">
+        <h2 class="text-lg font-extrabold text-clinical-navy">Ideal for Virtual Visits</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
+          <li>&bull; Sinusitis, upper respiratory symptoms, pink eye, or minor rashes</li>
+          <li>&bull; HbA1c, thyroid, lipid, and metabolic lab reviews</li>
+          <li>&bull; Blood pressure or CGM trend adjustments &amp; refills</li>
+          <li>&bull; Pediatric sick triage &amp; parent guidance</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-clinical-border p-6 bg-clinical-bg/60">
+        <h2 class="text-lg font-extrabold text-clinical-navy">When In-Clinic Is Required</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
+          <li>&bull; Annual comprehensive physicals &amp; auscultation/palpation</li>
+          <li>&bull; In-office vaccinations, injections, or wound care</li>
+          <li>&bull; On-site phlebotomy, EKG, or rapid point-of-care testing</li>
+          <li>&bull; Chest pain, severe dyspnea, or acute emergencies (call 911)</li>
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-clinical-border p-6 bg-clinical-bg/60">
+        <h2 class="text-lg font-extrabold text-clinical-navy">Texas Regulatory &amp; Privacy</h2>
+        <ul class="mt-4 space-y-2.5 text-sm text-slate-700">
+          <li>&bull; Patient must be physically located in Texas during the visit</li>
+          <li>&bull; End-to-end encrypted HIPAA-compliant video sessions</li>
+          <li>&bull; E-prescriptions routed directly to your local TX pharmacy</li>
+          <li>&bull; Seamless chart sync with our Dallas &amp; Plano clinics</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+      <h2 class="text-2xl font-extrabold text-clinical-navy mb-6">Clinicians Offering Video Telehealth</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {telehealthDocs.map((doc) => (
+          <div class="rounded-2xl border border-clinical-border p-5 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-clinical-navy text-sm">{doc.name}, {doc.credentials}</p>
+              <p class="text-xs text-clinical-teal-dark font-semibold">{doc.specialty}</p>
+            </div>
+            <a href={`/appointments/?provider=${doc.slug}&mode=telehealth`} class="text-xs font-bold bg-clinical-navy text-white px-3.5 py-2 rounded-lg shrink-0">
+              Book Video
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

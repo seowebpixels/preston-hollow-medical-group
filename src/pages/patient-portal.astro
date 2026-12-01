@@ -1,0 +1,246 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { PORTAL_DEMO_PATIENT } from '../data/clinicData';
+---
+
+<Layout
+  title="MyHealth Patient Portal Prototype | Preston Hollow Medical Group"
+  description="Interactive patient portal prototype showcasing lab results with reference ranges, prescription refill requests, secure care team messaging, and telehealth check-in."
+>
+  <section class="bg-clinical-navy text-white py-12 lg:py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-teal-400">EHR Integration Prototype</span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold mt-2">MyHealth Patient Portal</h1>
+        <p class="text-slate-300 mt-2 max-w-2xl">
+          Demonstrates how patients review annotated lab results, request medication refills, message their care team, and join telehealth visits.
+        </p>
+      </div>
+      <button
+        type="button"
+        id="quick-launch-portal-btn"
+        class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-sm font-bold px-5 py-3 rounded-xl shadow-md shrink-0"
+      >
+        Launch Demo Chart ({PORTAL_DEMO_PATIENT.fullName})
+      </button>
+    </div>
+  </section>
+
+  <section class="py-12 bg-clinical-bg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="portal-login-card" class="max-w-md mx-auto bg-white rounded-2xl border border-clinical-border p-8 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-clinical-teal">Simulated Patient Sign-In</span>
+        <h2 class="text-2xl font-extrabold text-clinical-navy mt-1">Access Patient Chart</h2>
+        <p class="text-xs text-slate-500 mt-2">
+          Fictitious sample record pre-loaded for demonstration purposes. Click below to enter directly.
+        </p>
+
+        <div class="mt-5 p-4 rounded-xl bg-clinical-bg border border-slate-200 text-xs space-y-1">
+          <p><strong>Sample Patient:</strong> {PORTAL_DEMO_PATIENT.fullName}</p>
+          <p><strong>MRN:</strong> <span class="tabular-nums">{PORTAL_DEMO_PATIENT.mrn}</span> &bull; <strong>DOB:</strong> {PORTAL_DEMO_PATIENT.dob}</p>
+          <p><strong>Primary Care:</strong> {PORTAL_DEMO_PATIENT.pcp}</p>
+        </div>
+
+        <button
+          type="button"
+          id="enter-portal-btn"
+          class="mt-6 w-full bg-clinical-navy hover:bg-clinical-slate text-white font-bold py-3.5 rounded-xl text-sm transition-colors"
+        >
+          Sign In to Simulated Chart &rarr;
+        </button>
+      </div>
+
+      <div id="portal-workspace" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-clinical-border p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-2xl font-extrabold text-clinical-navy">{PORTAL_DEMO_PATIENT.fullName}</h2>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 tabular-nums">MRN: {PORTAL_DEMO_PATIENT.mrn}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-teal-50 text-clinical-teal-dark">Active Demo Record</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">
+              {PORTAL_DEMO_PATIENT.dob} &bull; <strong>PCP:</strong> {PORTAL_DEMO_PATIENT.pcp} &bull; <strong>Allergies:</strong> {PORTAL_DEMO_PATIENT.allergies.join(', ')}
+            </p>
+          </div>
+          <div class="bg-clinical-bg border border-slate-200 rounded-xl p-3.5 text-xs">
+            <p class="font-bold text-clinical-navy">Next Visit: {PORTAL_DEMO_PATIENT.upcomingAppointment.date} at {PORTAL_DEMO_PATIENT.upcomingAppointment.time}</p>
+            <p class="text-slate-600 mt-0.5">{PORTAL_DEMO_PATIENT.upcomingAppointment.mode} &bull; <span class="text-clinical-teal-dark font-semibold">{PORTAL_DEMO_PATIENT.upcomingAppointment.reminderStatus}</span></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-tab="labs" class="portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-clinical-navy text-white">Lab Results</button>
+          <button type="button" data-tab="meds" class="portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-clinical-border text-clinical-navy">Medications &amp; Refills</button>
+          <button type="button" data-tab="messages" class="portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-clinical-border text-clinical-navy">Care Team Messages</button>
+          <button type="button" data-tab="telehealth" class="portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-clinical-border text-clinical-navy">Telehealth Waiting Room</button>
+        </div>
+
+        <div id="tab-labs" class="portal-panel bg-white rounded-2xl border border-clinical-border p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-clinical-navy">Recent Laboratory Results (Nov 24, 2026)</h3>
+          <div class="grid md:grid-cols-2 gap-4">
+            {PORTAL_DEMO_PATIENT.labResults.map((lab) => (
+              <div class="rounded-xl border border-slate-200 p-4 bg-clinical-bg/50">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-clinical-navy text-sm">{lab.testName}</p>
+                    <p class="text-[11px] text-slate-500">Ref Range: <span class="tabular-nums">{lab.referenceRange}</span></p>
+                  </div>
+                  <span class:list={[
+                    'text-xs font-bold px-2.5 py-0.5 rounded-full',
+                    lab.status === 'Borderline Low' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900',
+                  ]}>
+                    {lab.status}
+                  </span>
+                </div>
+                <p class="text-2xl font-extrabold text-clinical-navy mt-3 tabular-nums">
+                  {lab.value} <span class="text-sm font-semibold text-slate-500">{lab.unit}</span>
+                </p>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed"><strong>Physician Note:</strong> {lab.clinicianNote}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div id="tab-meds" class="portal-panel hidden bg-white rounded-2xl border border-clinical-border p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-clinical-navy">Active Prescriptions &amp; Refill Requests</h3>
+          <div class="space-y-4">
+            {PORTAL_DEMO_PATIENT.medications.map((med, i) => (
+              <div class="rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <p class="font-bold text-clinical-navy text-sm">{med.name}</p>
+                  <p class="text-xs text-slate-600 mt-1">{med.sig}</p>
+                  <p class="text-[11px] text-slate-500 mt-1">
+                    Prescribed by {med.prescriber} &bull; {med.pharmacy} &bull; <strong class="tabular-nums">{med.refillsRemaining} refills remaining</strong>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  data-med-index={i}
+                  class="refill-btn shrink-0 bg-clinical-teal hover:bg-clinical-teal-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
+                >
+                  Request Refill
+                </button>
+              </div>
+            ))}
+          </div>
+          <p id="refill-status-msg" class="hidden text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3"></p>
+        </div>
+
+        <div id="tab-messages" class="portal-panel hidden bg-white rounded-2xl border border-clinical-border p-6 space-y-5">
+          <h3 class="text-lg font-extrabold text-clinical-navy">Secure Clinical Messaging</h3>
+          <div id="message-thread" class="space-y-3">
+            {PORTAL_DEMO_PATIENT.messages.map((m) => (
+              <div class="p-4 rounded-xl border border-slate-200 bg-clinical-bg/60">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-clinical-navy">{m.from} <span class="font-normal text-slate-500">({m.role})</span></span>
+                  <span class="text-slate-400 tabular-nums">{m.timestamp}</span>
+                </div>
+                <p class="text-xs font-bold text-clinical-teal-dark mt-1">{m.subject}</p>
+                <p class="text-sm text-slate-700 mt-1.5 leading-relaxed">{m.body}</p>
+              </div>
+            ))}
+          </div>
+
+          <form id="portal-msg-form" class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
+            <input
+              id="portal-msg-input"
+              type="text"
+              required
+              placeholder="Write a non-urgent question to Dr. Elena Vance's care team..."
+              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
+            />
+            <button type="submit" class="bg-clinical-navy hover:bg-clinical-slate text-white text-sm font-bold px-5 py-2.5 rounded-xl shrink-0">
+              Send Secure Message
+            </button>
+          </form>
+        </div>
+
+        <div id="tab-telehealth" class="portal-panel hidden bg-white rounded-2xl border border-clinical-border p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-clinical-navy">Virtual Waiting Room &amp; Pre-Call Readiness</h3>
+          <p class="text-sm text-slate-600">
+            Scheduled Visit: <strong>{PORTAL_DEMO_PATIENT.upcomingAppointment.date} at {PORTAL_DEMO_PATIENT.upcomingAppointment.time}</strong> with {PORTAL_DEMO_PATIENT.upcomingAppointment.provider}.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+              <p class="font-bold text-emerald-900">Camera &amp; Microphone</p>
+              <p class="text-emerald-700 mt-1">Ready (Simulated HD Check Passed)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+              <p class="font-bold text-emerald-900">Texas Location Check</p>
+              <p class="text-emerald-700 mt-1">Verified within State of Texas</p>
+            </div>
+            <div class="p-4 rounded-xl bg-clinical-bg border border-slate-200">
+              <p class="font-bold text-clinical-navy">Encryption Protocol</p>
+              <p class="text-slate-600 mt-1">TLS 1.3 / HIPAA Video Session</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="join-waiting-room-btn"
+            class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-sm font-bold px-6 py-3 rounded-xl"
+          >
+            Enter Virtual Waiting Room (Demo)
+          </button>
+          <p id="waiting-room-status" class="hidden text-xs font-bold text-clinical-teal-dark bg-teal-50 border border-teal-200 rounded-xl px-4 py-3">
+            You are checked into the virtual waiting room. Dr. Elena Vance&rsquo;s clinical room will notify you at 9:25 AM CST.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  function openWorkspace() {
+    document.getElementById('portal-login-card')?.classList.add('hidden');
+    document.getElementById('portal-workspace')?.classList.remove('hidden');
+  }
+
+  document.getElementById('enter-portal-btn')?.addEventListener('click', openWorkspace);
+  document.getElementById('quick-launch-portal-btn')?.addEventListener('click', openWorkspace);
+
+  document.querySelectorAll('.portal-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-tab');
+      document.querySelectorAll('.portal-tab').forEach((t) => {
+        const active = t.getAttribute('data-tab') === target;
+        t.className = active
+          ? 'portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-clinical-navy text-white'
+          : 'portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-clinical-border text-clinical-navy';
+      });
+      document.querySelectorAll('.portal-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== 'tab-' + target);
+      });
+    });
+  });
+
+  document.querySelectorAll('.refill-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card = btn.closest('div');
+      const medTitle = (card && card.querySelector('p')?.textContent) || 'Medication';
+      const msgEl = document.getElementById('refill-status-msg');
+      if (msgEl) {
+        msgEl.textContent = '? Refill request submitted (Demo) for ' + medTitle + '. Sent to CVS Pharmacy #07412 for approval.';
+        msgEl.classList.remove('hidden');
+      }
+    });
+  });
+
+  document.getElementById('portal-msg-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('portal-msg-input');
+    const text = (input && input.value && input.value.trim()) || '';
+    if (!text) return;
+    const thread = document.getElementById('message-thread');
+    const item = document.createElement('div');
+    item.className = 'p-4 rounded-xl border border-teal-200 bg-teal-50/40';
+    item.innerHTML = '<div class="flex justify-between text-xs"><span class="font-bold text-clinical-navy">Sarah Jenkins (Patient)</span><span class="text-slate-400">Just now (Demo)</span></div><p class="text-sm text-slate-700 mt-1.5"></p>';
+    item.querySelector('p').textContent = text;
+    thread?.appendChild(item);
+    input.value = '';
+  });
+
+  document.getElementById('join-waiting-room-btn')?.addEventListener('click', () => {
+    document.getElementById('waiting-room-status')?.classList.remove('hidden');
+  });
+</script>

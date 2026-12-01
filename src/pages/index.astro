@@ -1,16 +1,329 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import { CLINIC_INFO, PRACTITIONERS, APPOINTMENT_TYPES, INSURANCE_PLANS, LOCATIONS } from '../data/clinicData';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout
+  title="Preston Hollow Medical Group | Multidisciplinary Primary & Specialty Care in Dallas–Fort Worth"
+  description="Board-certified family medicine, internal medicine, pediatrics, endocrinology, women’s health, and Texas video telehealth in Dallas and Plano."
+>
+  <!-- Hero Section -->
+  <section class="relative bg-clinical-navy text-white overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#0D948833,transparent_55%)]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 relative">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-950/90 border border-teal-700/70 text-teal-300 text-xs font-semibold tracking-wide mb-6">
+            <span>{CLINIC_INFO.accreditation}</span>
+          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight leading-[1.12] text-white">
+            Coordinated Primary &amp; Specialty Medicine Built Around Your Time.
+          </h1>
+          <p class="text-lg text-slate-300 mt-5 max-w-2xl leading-relaxed">
+            Unhurried appointments with board-certified physicians across Dallas and Plano—backed by same-day acute care, on-site CLIA diagnostics, digital pre-visit check-in, and encrypted Texas telehealth.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a
+              href="/appointments/"
+              class="inline-flex items-center gap-2 bg-clinical-teal hover:bg-clinical-teal-dark text-white font-semibold px-6 py-3.5 rounded-xl shadow-md transition-all"
+            >
+              Schedule an Appointment
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </a>
+            <a
+              href="/patient-portal/"
+              class="inline-flex items-center gap-2 bg-slate-800/90 hover:bg-slate-800 text-white border border-slate-700 font-semibold px-6 py-3.5 rounded-xl transition-all"
+            >
+              Launch Patient Portal Demo
+            </a>
+          </div>
+
+          <!-- Clinical Trust Metrics -->
+          <div class="mt-12 pt-8 border-t border-slate-800 grid grid-cols-3 gap-6 tabular-nums">
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-teal-400">30–45m</p>
+              <p class="text-xs text-slate-400 mt-1">Standard Physician Visit Length</p>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-white">Same-Day</p>
+              <p class="text-xs text-slate-400 mt-1">Acute &amp; Texas Telehealth Blocks</p>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-white">6 Specialties</p>
+              <p class="text-xs text-slate-400 mt-1">Unified Under One EHR Chart</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Quick-Triage & Booking Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-white text-clinical-navy rounded-2xl shadow-2xl border border-slate-200 p-6 sm:p-8">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-clinical-teal">Self-Service Scheduling</span>
+                <h2 class="text-xl font-extrabold text-clinical-navy mt-0.5">Find Next Available Visit</h2>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-50 text-clinical-teal-dark">Live Calendar</span>
+            </div>
+
+            <form id="hero-quick-book" class="mt-5 space-y-4">
+              <div>
+                <label for="hero-specialty" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  1. Department / Specialty
+                </label>
+                <select id="hero-specialty" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-clinical-navy focus:border-clinical-teal focus:outline-none">
+                  <option value="all">All Specialties (6 Clinicians)</option>
+                  <option value="Family Medicine">Family Medicine &amp; Primary Care</option>
+                  <option value="Internal Medicine">Internal Medicine</option>
+                  <option value="Endocrinology">Endocrinology &amp; Diabetes</option>
+                  <option value="Pediatrics">Pediatrics &amp; Adolescent Care</option>
+                  <option value="Women’s Health">Women’s Health &amp; Gynecology</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="hero-visit-type" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  2. Visit Type
+                </label>
+                <select id="hero-visit-type" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-clinical-navy focus:border-clinical-teal focus:outline-none">
+                  {APPOINTMENT_TYPES.map((type) => (
+                    <option value={type.id}>{type.name} ({type.durationMinutes} min)</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  3. Care Setting
+                </span>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="hero-mode" value="clinic" checked class="peer sr-only" />
+                    <div class="text-center py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 peer-checked:border-clinical-teal peer-checked:bg-teal-50 peer-checked:text-clinical-teal-dark transition-all">
+                      In-Clinic (DFW)
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="hero-mode" value="telehealth" class="peer sr-only" />
+                    <div class="text-center py-2.5 px-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 peer-checked:border-clinical-teal peer-checked:bg-teal-50 peer-checked:text-clinical-teal-dark transition-all">
+                      Video Telehealth
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full bg-clinical-navy hover:bg-clinical-slate text-white font-semibold py-3.5 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2 mt-2"
+              >
+                View Open Time Slots
+                <svg class="w-4 h-4 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span>Automated SMS &amp; Email Reminders</span>
+              <a href="/insurance/" class="font-semibold text-clinical-teal-dark hover:underline">Verify Insurance &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Accepted Insurance Trust Bar -->
+  <section class="bg-clinical-bg border-b border-clinical-border py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-4">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0">
+        In-Network Major Payers:
+      </span>
+      <div class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm font-bold text-slate-700">
+        {INSURANCE_PLANS.map((plan) => (
+          <span>{plan.payerName.split(' (')[0]}</span>
+        ))}
+      </div>
+      <a href="/insurance/" class="text-xs font-bold text-clinical-teal-dark hover:underline shrink-0">
+        Check Plan &amp; Copays &rarr;
+      </a>
+    </div>
+  </section>
+
+  <!-- Multidisciplinary Care Team Preview -->
+  <section class="py-16 lg:py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-clinical-teal">Board-Certified Clinicians</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-clinical-navy mt-1.5">
+            Meet Our Multidisciplinary Medical Team
+          </h2>
+          <p class="text-slate-600 mt-2 max-w-2xl">
+            Every physician and nurse practitioner shares a unified electronic health record, ensuring seamless collaboration between primary care, pediatrics, endocrinology, and women&rsquo;s health.
+          </p>
+        </div>
+        <a
+          href="/providers/"
+          class="inline-flex items-center gap-2 text-sm font-bold text-clinical-navy border border-slate-300 hover:border-clinical-navy px-4 py-2.5 rounded-xl transition-colors self-start md:self-auto"
+        >
+          Filter Full Directory ({PRACTITIONERS.length}) &rarr;
+        </a>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+        {PRACTITIONERS.map((doc) => (
+          <article class="rounded-2xl border border-clinical-border bg-white p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                  <div class={`w-14 h-14 rounded-2xl ${doc.accentColor} text-white font-extrabold text-lg flex items-center justify-center shrink-0 shadow-xs`}>
+                    {doc.initials}
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-extrabold text-clinical-navy leading-snug">
+                      <a href={`/providers/${doc.slug}/`} class="hover:text-clinical-teal transition-colors">
+                        {doc.name}, <span class="font-semibold text-slate-600">{doc.credentials}</span>
+                      </a>
+                    </h3>
+                    <p class="text-xs font-bold text-clinical-teal-dark mt-0.5">{doc.specialty}</p>
+                  </div>
+                </div>
+              </div>
+
+              <p class="text-xs text-slate-500 mt-3 font-medium">{doc.role}</p>
+              <p class="text-sm text-slate-600 mt-3 leading-relaxed line-clamp-3">{doc.bio}</p>
+
+              <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+                <p><strong class="text-clinical-navy">Training:</strong> {doc.education.medicalSchool}</p>
+                <p><strong class="text-clinical-navy">Languages:</strong> {doc.languages.join(', ')}</p>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+              {doc.acceptingNewPatients ? (
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Accepting New Patients
+                </span>
+              ) : (
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md">
+                  Established Panel Only
+                </span>
+              )}
+              <a
+                href={`/appointments/?provider=${doc.slug}`}
+                class="text-xs font-bold text-clinical-navy hover:text-clinical-teal transition-colors"
+              >
+                Book Visit &rarr;
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Digital Patient Experience Ecosystem (Interactive Modules Showcase) -->
+  <section class="py-16 lg:py-20 bg-clinical-bg border-y border-clinical-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-clinical-teal">Connected Clinical Workflow</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-clinical-navy mt-1.5">
+          Designed to Eliminate Waiting Rooms &amp; Phone Hold Times
+        </h2>
+        <p class="text-slate-600 mt-2">
+          Explore our interactive patient tools—built to streamline scheduling, automate pre-visit paperwork, and keep you connected to your care team between visits.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <a href="/appointments/" class="group bg-white rounded-2xl border border-clinical-border p-6 hover:border-clinical-teal transition-all shadow-xs">
+          <span class="inline-flex w-10 h-10 rounded-xl bg-teal-50 text-clinical-teal-dark items-center justify-center font-extrabold text-sm mb-4">01</span>
+          <h3 class="text-lg font-extrabold text-clinical-navy group-hover:text-clinical-teal transition-colors">
+            Smart Appointment Calendar
+          </h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Filter by visit duration, select in-clinic or video telehealth, and configure 72h/24h/2h SMS reminders.
+          </p>
+          <span class="inline-block mt-4 text-xs font-bold text-clinical-teal-dark">Test Live Scheduler &rarr;</span>
+        </a>
+
+        <a href="/digital-intake/" class="group bg-white rounded-2xl border border-clinical-border p-6 hover:border-clinical-teal transition-all shadow-xs">
+          <span class="inline-flex w-10 h-10 rounded-xl bg-teal-50 text-clinical-teal-dark items-center justify-center font-extrabold text-sm mb-4">02</span>
+          <h3 class="text-lg font-extrabold text-clinical-navy group-hover:text-clinical-teal transition-colors">
+            Digital Pre-Visit Intake
+          </h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Complete demographics, insurance card capture, allergy lists, and HIPAA consent from your phone before arrival.
+          </p>
+          <span class="inline-block mt-4 text-xs font-bold text-clinical-teal-dark">Launch Intake Demo &rarr;</span>
+        </a>
+
+        <a href="/patient-portal/" class="group bg-white rounded-2xl border border-clinical-border p-6 hover:border-clinical-teal transition-all shadow-xs">
+          <span class="inline-flex w-10 h-10 rounded-xl bg-teal-50 text-clinical-teal-dark items-center justify-center font-extrabold text-sm mb-4">03</span>
+          <h3 class="text-lg font-extrabold text-clinical-navy group-hover:text-clinical-teal transition-colors">
+            MyHealth Patient Portal
+          </h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Review annotated lab panels, request 1-click prescription renewals, and message your physician securely.
+          </p>
+          <span class="inline-block mt-4 text-xs font-bold text-clinical-teal-dark">Open Sample Chart &rarr;</span>
+        </a>
+
+        <a href="/telehealth/" class="group bg-white rounded-2xl border border-clinical-border p-6 hover:border-clinical-teal transition-all shadow-xs">
+          <span class="inline-flex w-10 h-10 rounded-xl bg-teal-50 text-clinical-teal-dark items-center justify-center font-extrabold text-sm mb-4">04</span>
+          <h3 class="text-lg font-extrabold text-clinical-navy group-hover:text-clinical-teal transition-colors">
+            Texas Video Telehealth
+          </h3>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            Same-day encrypted video visits across Texas with built-in device readiness check and virtual waiting room.
+          </p>
+          <span class="inline-block mt-4 text-xs font-bold text-clinical-teal-dark">Explore Virtual Care &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Locations Strip -->
+  <section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-clinical-teal">Two DFW Clinics + Statewide Virtual Care</span>
+        <h2 class="text-3xl font-extrabold text-clinical-navy mt-1">Convenient North Texas Access</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-8">
+        {LOCATIONS.map((loc) => (
+          <div class="rounded-2xl border border-clinical-border p-7 bg-clinical-bg/60">
+            <h3 class="text-xl font-extrabold text-clinical-navy">{loc.name}</h3>
+            <p class="text-sm font-medium text-slate-700 mt-2">{loc.address}, {loc.cityStateZip}</p>
+            <div class="mt-4 space-y-1.5 text-sm text-slate-600 tabular-nums">
+              <p><strong class="text-clinical-navy">Clinic Hours:</strong> {loc.hours}</p>
+              <p><strong class="text-clinical-navy">On-Site Lab:</strong> {loc.labHours}</p>
+              <p><strong class="text-clinical-navy">Direct Line:</strong> {loc.phone}</p>
+            </div>
+            <p class="text-xs text-slate-500 mt-4 pt-3 border-t border-slate-200">{loc.parkingNote}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const heroForm = document.getElementById('hero-quick-book') as HTMLFormElement | null;
+  heroForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const specialty = (document.getElementById('hero-specialty') as HTMLSelectElement).value;
+    const visitType = (document.getElementById('hero-visit-type') as HTMLSelectElement).value;
+    const mode = (document.querySelector('input[name="hero-mode"]:checked') as HTMLInputElement)?.value || 'clinic';
+    const params = new URLSearchParams();
+    if (specialty !== 'all') params.set('specialty', specialty);
+    if (visitType) params.set('type', visitType);
+    if (mode) params.set('mode', mode);
+    window.location.href = `/appointments/?${params.toString()}`;
+  });
+</script>

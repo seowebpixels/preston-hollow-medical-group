@@ -1,0 +1,223 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { INSURANCE_PLANS } from '../data/clinicData';
+---
+
+<Layout
+  title="Digital Pre-Visit Intake Demonstration | Preston Hollow Medical Group"
+  description="Interactive 4-step patient check-in demo covering demographics, insurance verification, allergies & medications, and HIPAA consent."
+>
+  <section class="bg-clinical-navy text-white py-12 lg:py-14">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Frictionless Onboarding</span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold mt-2">Digital Intake Demonstration</h1>
+        <p class="text-slate-300 mt-3 max-w-2xl text-lg">
+          Patients complete pre-visit demographics, insurance coverage, clinical history, and consent forms before arriving—eliminating clipboard delays.
+        </p>
+      </div>
+      <button
+        type="button"
+        id="autofill-intake-btn"
+        class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-sm font-bold px-5 py-3 rounded-xl shadow-md shrink-0 transition-colors"
+      >
+        Auto-Fill Sample Patient (Marcus Vance)
+      </button>
+    </div>
+  </section>
+
+  <section class="py-12 bg-clinical-bg">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+        <button type="button" data-step="1" class="intake-step-tab p-3.5 rounded-xl bg-clinical-navy text-white text-left">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-teal-300">Step 01</span>
+          <span class="text-sm font-bold">Demographics</span>
+        </button>
+        <button type="button" data-step="2" class="intake-step-tab p-3.5 rounded-xl bg-white border border-clinical-border text-clinical-navy text-left">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 02</span>
+          <span class="text-sm font-bold">Insurance &amp; Pharmacy</span>
+        </button>
+        <button type="button" data-step="3" class="intake-step-tab p-3.5 rounded-xl bg-white border border-clinical-border text-clinical-navy text-left">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 03</span>
+          <span class="text-sm font-bold">Allergies &amp; History</span>
+        </button>
+        <button type="button" data-step="4" class="intake-step-tab p-3.5 rounded-xl bg-white border border-clinical-border text-clinical-navy text-left">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 04</span>
+          <span class="text-sm font-bold">Consent &amp; Summary</span>
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-clinical-border p-6 sm:p-8 shadow-xs">
+        <div id="step-panel-1" class="step-panel space-y-5">
+          <h2 class="text-xl font-extrabold text-clinical-navy">Patient Demographics &amp; Emergency Contact</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Legal Name</label>
+              <input id="in-name" type="text" placeholder="Marcus Vance" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Date of Birth</label>
+              <input id="in-dob" type="text" placeholder="08/19/1979" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Mobile Phone</label>
+              <input id="in-phone" type="tel" placeholder="(214) 555-0149" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">DFW Street Address</label>
+              <input id="in-address" type="text" placeholder="4910 Lovers Ln, Dallas, TX 75209" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Emergency Contact (Name &amp; Phone)</label>
+              <input id="in-emergency" type="text" placeholder="Claire Vance (Spouse) — (214) 555-0161" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="flex justify-end pt-2">
+            <button type="button" data-next="2" class="next-step-btn bg-clinical-navy hover:bg-clinical-slate text-white font-bold px-6 py-3 rounded-xl text-sm">
+              Continue to Insurance &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div id="step-panel-2" class="step-panel hidden space-y-5">
+          <h2 class="text-xl font-extrabold text-clinical-navy">Health Insurance &amp; Preferred Pharmacy</h2>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Primary Insurance Payer</label>
+              <select id="in-payer" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                {INSURANCE_PLANS.map((p) => <option value={p.payerName}>{p.payerName}</option>)}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Member ID / Policy Number</label>
+              <input id="in-member-id" type="text" placeholder="TXB90482711" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Preferred Pharmacy (Location / Cross-Streets)</label>
+              <input id="in-pharmacy" type="text" placeholder="CVS Pharmacy — Lovers Ln & Inwood Rd, Dallas" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+          <div class="flex justify-between pt-2">
+            <button type="button" data-next="1" class="next-step-btn border border-slate-300 text-slate-700 font-bold px-5 py-3 rounded-xl text-sm">&larr; Back</button>
+            <button type="button" data-next="3" class="next-step-btn bg-clinical-navy hover:bg-clinical-slate text-white font-bold px-6 py-3 rounded-xl text-sm">
+              Continue to Medical History &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div id="step-panel-3" class="step-panel hidden space-y-5">
+          <h2 class="text-xl font-extrabold text-clinical-navy">Known Allergies, Medications &amp; Visit Focus</h2>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Drug / Environmental Allergies &amp; Reactions</label>
+              <input id="in-allergies" type="text" placeholder="Sulfa drugs (Rash); No known food allergies" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Current Medications &amp; Supplements</label>
+              <input id="in-meds" type="text" placeholder="Lisinopril 10 mg daily, Omega-3 EPA/DHA 1,000 mg" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Primary Reason for Today&rsquo;s Visit</label>
+              <textarea id="in-reason" rows="3" placeholder="Annual executive physical, blood pressure review, and fasting metabolic panel." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
+            </div>
+          </div>
+          <div class="flex justify-between pt-2">
+            <button type="button" data-next="2" class="next-step-btn border border-slate-300 text-slate-700 font-bold px-5 py-3 rounded-xl text-sm">&larr; Back</button>
+            <button type="button" data-next="4" class="next-step-btn bg-clinical-navy hover:bg-clinical-slate text-white font-bold px-6 py-3 rounded-xl text-sm">
+              Review &amp; Sign Consent &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div id="step-panel-4" class="step-panel hidden space-y-5">
+          <h2 class="text-xl font-extrabold text-clinical-navy">HIPAA Acknowledgment &amp; EHR Intake Packet Preview</h2>
+          <div class="p-4 rounded-xl bg-clinical-bg border border-slate-200 text-xs text-slate-700 space-y-2">
+            <p><strong>Simulated Demo Notice:</strong> Runs locally in your browser with fictitious sample data. No real Protected Health Information (PHI) is stored or transmitted.</p>
+            <label class="flex items-center gap-2.5 pt-1 font-semibold text-clinical-navy cursor-pointer">
+              <input id="in-consent" type="checkbox" checked class="rounded text-clinical-teal" />
+              I acknowledge the Notice of Privacy Practices, consent to treatment/telehealth evaluation, and authorize insurance benefits verification.
+            </label>
+          </div>
+
+          <div id="intake-summary-card" class="p-5 rounded-xl border border-teal-200 bg-teal-50/40 space-y-2 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-clinical-teal-dark">Structured Chart Ready for Clinician Rooming</p>
+            <p><strong>Patient:</strong> <span id="sum-in-name">Marcus Vance</span> &bull; <strong>DOB:</strong> <span id="sum-in-dob">08/19/1979</span></p>
+            <p><strong>Insurance:</strong> <span id="sum-in-payer">BlueCross BlueShield of Texas</span> (ID: <span id="sum-in-member">TXB90482711</span>)</p>
+            <p><strong>Allergies:</strong> <span id="sum-in-allergies">Sulfa drugs (Rash)</span></p>
+            <p><strong>Medications:</strong> <span id="sum-in-meds">Lisinopril 10 mg daily</span></p>
+            <p><strong>Chief Complaint:</strong> <span id="sum-in-reason">Annual preventive check-in</span></p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" data-next="3" class="next-step-btn border border-slate-300 text-slate-700 font-bold px-5 py-3 rounded-xl text-sm">&larr; Back</button>
+            <button type="button" id="submit-intake-btn" class="bg-clinical-teal hover:bg-clinical-teal-dark text-white font-bold px-6 py-3 rounded-xl text-sm">
+              Submit Digital Check-In to Chart
+            </button>
+          </div>
+
+          <div id="intake-submitted-banner" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold">
+            &#10003; Digital Intake complete (Demo). Front-desk rooming queue and clinician chart summary updated.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  function showStep(stepNum) {
+    document.querySelectorAll('.step-panel').forEach((panel) => {
+      panel.classList.toggle('hidden', panel.id !== 'step-panel-' + stepNum);
+    });
+    document.querySelectorAll('.intake-step-tab').forEach((tab) => {
+      const active = tab.getAttribute('data-step') === stepNum;
+      tab.className = active
+        ? 'intake-step-tab p-3.5 rounded-xl bg-clinical-navy text-white text-left'
+        : 'intake-step-tab p-3.5 rounded-xl bg-white border border-clinical-border text-clinical-navy text-left';
+    });
+    syncSummary();
+  }
+
+  function val(id, fallback) {
+    const el = document.getElementById(id);
+    return (el && el.value && el.value.trim()) || fallback;
+  }
+
+  function syncSummary() {
+    document.getElementById('sum-in-name').textContent = val('in-name', 'Marcus Vance');
+    document.getElementById('sum-in-dob').textContent = val('in-dob', '08/19/1979');
+    document.getElementById('sum-in-payer').textContent = val('in-payer', 'BlueCross BlueShield of Texas');
+    document.getElementById('sum-in-member').textContent = val('in-member-id', 'TXB90482711');
+    document.getElementById('sum-in-allergies').textContent = val('in-allergies', 'None reported');
+    document.getElementById('sum-in-meds').textContent = val('in-meds', 'None reported');
+    document.getElementById('sum-in-reason').textContent = val('in-reason', 'Routine clinical evaluation');
+  }
+
+  document.querySelectorAll('.intake-step-tab').forEach((tab) => {
+    tab.addEventListener('click', () => showStep(tab.getAttribute('data-step') || '1'));
+  });
+
+  document.querySelectorAll('.next-step-btn').forEach((btn) => {
+    btn.addEventListener('click', () => showStep(btn.getAttribute('data-next') || '1'));
+  });
+
+  document.getElementById('autofill-intake-btn')?.addEventListener('click', () => {
+    document.getElementById('in-name').value = 'Marcus Vance';
+    document.getElementById('in-dob').value = '08/19/1979';
+    document.getElementById('in-phone').value = '(214) 555-0149';
+    document.getElementById('in-address').value = '4910 Lovers Ln, Dallas, TX 75209';
+    document.getElementById('in-emergency').value = 'Claire Vance — (214) 555-0161';
+    document.getElementById('in-member-id').value = 'TXB90482711';
+    document.getElementById('in-pharmacy').value = 'CVS Pharmacy — Lovers Ln & Inwood Rd, Dallas';
+    document.getElementById('in-allergies').value = 'Sulfa drugs (Skin rash)';
+    document.getElementById('in-meds').value = 'Lisinopril 10 mg PO once daily; Vitamin D3 2,000 IU';
+    document.getElementById('in-reason').value = 'Annual preventive physical, fasting lipid/A1c panel, and blood pressure review.';
+    syncSummary();
+    showStep('4');
+  });
+
+  document.getElementById('submit-intake-btn')?.addEventListener('click', () => {
+    syncSummary();
+    document.getElementById('intake-submitted-banner')?.classList.remove('hidden');
+  });
+</script>

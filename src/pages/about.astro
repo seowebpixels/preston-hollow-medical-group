@@ -1,0 +1,48 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CLINIC_INFO, PRACTITIONERS } from '../data/clinicData';
+---
+
+<Layout
+  title="About Our Medical Group | Preston Hollow Medical Group"
+  description="Learn about Preston Hollow Medical Group’s clinical governance, patient-centered medical home standards, and multidisciplinary care model in Dallas–Fort Worth."
+>
+  <section class="bg-clinical-navy text-white py-14 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Practice Overview</span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold mt-2">About {CLINIC_INFO.name}</h1>
+      <p class="text-slate-300 mt-3 max-w-2xl text-lg">
+        Founded in {CLINIC_INFO.established}, our group brings together board-certified primary care physicians, specialists, and nurse practitioners under one coordinated clinical standard.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-14 bg-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div class="grid md:grid-cols-2 gap-8">
+        <div class="rounded-2xl border border-clinical-border p-6 bg-clinical-bg/50">
+          <h2 class="text-xl font-extrabold text-clinical-navy">Clinical Governance &amp; Continuity</h2>
+          <p class="text-sm text-slate-700 mt-2.5 leading-relaxed">
+            Rather than operating as disconnected solo offices, our {PRACTITIONERS.length} clinicians share longitudinal care protocols, unified lab/imaging review, and structured handoffs so patients never have to repeat their story from scratch.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-clinical-border p-6 bg-clinical-bg/50">
+          <h2 class="text-xl font-extrabold text-clinical-navy">Modern Digital Infrastructure</h2>
+          <p class="text-sm text-slate-700 mt-2.5 leading-relaxed">
+            Self-service scheduling, mobile pre-visit check-in, A2P 10DLC appointment reminders, and patient portal tools are engineered to cut administrative friction while respecting clinical privacy.
+          </p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-clinical-navy text-white p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-teal-300">Ready to Meet the Team?</p>
+          <h3 class="text-xl font-extrabold mt-1">Explore Our 6 Board-Certified Clinicians</h3>
+        </div>
+        <a href="/providers/" class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-sm font-bold px-5 py-3 rounded-xl shrink-0">
+          View Practitioner Directory &rarr;
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

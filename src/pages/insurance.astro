@@ -1,0 +1,85 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { INSURANCE_PLANS, CLINIC_INFO } from '../data/clinicData';
+---
+
+<Layout
+  title="Insurance & Copay Directory | Preston Hollow Medical Group"
+  description="Verify in-network insurance plans, HMO/PPO referral rules, telehealth parity, and typical copays across Dallas and Plano clinics."
+>
+  <section class="bg-clinical-navy text-white py-12 lg:py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Transparent Billing &amp; Coverage</span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold mt-2">Accepted Insurance &amp; Copays</h1>
+      <p class="text-slate-300 mt-3 max-w-2xl text-lg">
+        We participate in major North Texas commercial, Medicare, and military plans with upfront copay visibility and no surprise facility fees.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 bg-clinical-bg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div class="bg-white rounded-2xl border border-clinical-border p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+        <div class="flex-1">
+          <label for="payer-search" class="sr-only">Search insurance carrier or plan type</label>
+          <input id="payer-search" type="text" placeholder="Filter by carrier or plan type (e.g., BCBSTX, PPO, HMO, Medicare, TRICARE)..." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" />
+        </div>
+        <div class="text-xs text-slate-600 tabular-nums">
+          Billing Desk: <strong class="text-clinical-navy">{CLINIC_INFO.billingPhone}</strong>
+        </div>
+      </div>
+
+      <div id="payer-list" class="grid md:grid-cols-2 gap-6">
+        {INSURANCE_PLANS.map((plan) => (
+          <article class="payer-card bg-white rounded-2xl border border-clinical-border p-6 shadow-xs flex flex-col justify-between" data-search={`${plan.payerName} ${plan.planTypes.join(' ')} ${plan.inNetworkStatus}`.toLowerCase()}>
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <h2 class="text-lg font-extrabold text-clinical-navy">{plan.payerName}</h2>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-clinical-teal-dark shrink-0">{plan.inNetworkStatus}</span>
+              </div>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {plan.planTypes.map((pt) => (
+                  <span class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md">{pt}</span>
+                ))}
+              </div>
+              <dl class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3 text-xs tabular-nums">
+                <div>
+                  <dt class="text-slate-500">Est. Primary Copay</dt>
+                  <dd class="font-bold text-clinical-navy text-sm mt-0.5">{plan.typicalPrimaryCopay}</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Est. Specialist Copay</dt>
+                  <dd class="font-bold text-clinical-navy text-sm mt-0.5">{plan.typicalSpecialistCopay}</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Referral Required</dt>
+                  <dd class="font-semibold text-slate-800 mt-0.5">{plan.referralRequired ? 'Yes (Select Plans)' : 'No'}</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Texas Telehealth Parity</dt>
+                  <dd class="font-semibold text-emerald-700 mt-0.5">{plan.telehealthParity ? 'Included' : 'Verify'}</dd>
+                </div>
+              </dl>
+              <p class="text-xs text-slate-600 mt-4 leading-relaxed">{plan.notes}</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <a href="/digital-intake/" class="text-xs font-bold text-clinical-navy hover:underline">Upload Card in Digital Intake</a>
+              <a href="/appointments/" class="text-xs font-bold text-clinical-teal-dark hover:underline">Book Visit &rarr;</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const searchInput = document.getElementById('payer-search');
+  searchInput?.addEventListener('input', () => {
+    const q = (searchInput.value || '').trim().toLowerCase();
+    document.querySelectorAll('.payer-card').forEach((card) => {
+      const hay = card.getAttribute('data-search') || '';
+      card.style.display = !q || hay.includes(q) ? 'flex' : 'none';
+    });
+  });
+</script>

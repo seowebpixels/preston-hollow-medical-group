@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CLINIC_INFO } from '../data/clinicData';
+---
+
+<Layout
+  title="Terms of Service | Preston Hollow Medical Group"
+  description="Terms of use, medical disclaimer, and Texas telehealth eligibility rules for Preston Hollow Medical Group."
+>
+  <section class="bg-clinical-navy text-white py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Legal Governance</span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold mt-2">Terms of Service</h1>
+      <p class="text-slate-300 mt-2 text-sm">Effective Date: January 1, 2026 &bull; {CLINIC_INFO.name}</p>
+    </div>
+  </section>
+
+  <section class="py-12 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 text-sm text-slate-700 leading-relaxed">
+      <h2 class="text-lg font-extrabold text-clinical-navy">1. No Emergency Medical Services</h2>
+      <p>
+        This website, the appointment scheduler, and the patient portal are not intended for urgent or life-threatening medical emergencies. If you experience chest pain, severe bleeding, difficulty breathing, or stroke symptoms, call <strong>911</strong> immediately.
+      </p>
+
+      <h2 class="text-lg font-extrabold text-clinical-navy">2. Informational &amp; Demonstration Purpose</h2>
+      <p>
+        Clinical descriptions and interactive workflows on this platform are provided for patient education and healthcare workflow demonstration. No physician–patient relationship is established until an in-person or Texas-licensed telehealth consultation is formally conducted.
+      </p>
+
+      <h2 class="text-lg font-extrabold text-clinical-navy">3. Texas Telehealth Geographic Requirement</h2>
+      <p>
+        In accordance with Texas Medical Board regulations, patients participating in virtual video consultations must be physically located within the State of Texas at the time of service.
+      </p>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,440 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CLINIC_INFO, PRACTITIONERS, APPOINTMENT_TYPES, LOCATIONS } from '../data/clinicData';
+---
+
+<Layout
+  title="Interactive Appointment Scheduler | Preston Hollow Medical Group"
+  description="Book in-clinic or Texas video telehealth visits by specialty, practitioner, and appointment type, with automated SMS and email reminders."
+>
+  <section class="bg-clinical-navy text-white py-12 lg:py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Live Scheduling Workflow</span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold mt-2">Interactive Appointment Calendar</h1>
+      <p class="text-slate-300 mt-3 max-w-2xl text-lg">
+        Select a visit type, clinician, care setting (In-Clinic or Telehealth), open slot, and automated SMS/email reminder cadence.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 bg-clinical-bg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="bg-white rounded-2xl border border-clinical-border p-6 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-extrabold text-clinical-navy">1. Select Visit Type &amp; Care Setting</h2>
+            <span id="duration-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-clinical-teal-dark tabular-nums">
+              45 min visit
+            </span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3" id="visit-type-list">
+            {APPOINTMENT_TYPES.map((vt, idx) => (
+              <button
+                type="button"
+                data-visit-id={vt.id}
+                class:list={[
+                  'visit-type-btn text-left p-4 rounded-xl border transition-all',
+                  idx === 0 ? 'border-clinical-teal bg-teal-50/60 ring-1 ring-clinical-teal' : 'border-slate-200 hover:border-slate-300 bg-white',
+                ]}
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-clinical-teal-dark">{vt.category}</span>
+                  <span class="text-xs font-bold text-slate-500 tabular-nums">{vt.durationMinutes} min</span>
+                </div>
+                <p class="font-bold text-clinical-navy text-sm mt-1">{vt.name}</p>
+                <p class="text-xs text-slate-500 mt-1 tabular-nums">Est. Copay: {vt.copayEstimate}</p>
+              </button>
+            ))}
+          </div>
+
+          <div id="visit-prep-box" class="mt-4 p-4 rounded-xl bg-clinical-bg border border-slate-200 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-clinical-navy">Visit Preparation:</strong> <span id="visit-prep-text">{APPOINTMENT_TYPES[0].prepInstructions}</span>
+          </div>
+
+          <div class="mt-5 pt-5 border-t border-slate-100">
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2.5">Care Setting</span>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <button type="button" data-mode="clinic" data-loc="preston-hollow" class="mode-btn p-3 rounded-xl border border-clinical-teal bg-teal-50/60 text-left">
+                <p class="text-sm font-bold text-clinical-navy">Preston Hollow (Dallas)</p>
+                <p class="text-xs text-slate-600 mt-0.5">8220 Walnut Hill Ln</p>
+              </button>
+              <button type="button" data-mode="clinic" data-loc="plano-legacy" class="mode-btn p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-slate-300">
+                <p class="text-sm font-bold text-clinical-navy">Plano / Legacy Clinic</p>
+                <p class="text-xs text-slate-600 mt-0.5">5800 Tennyson Pkwy</p>
+              </button>
+              <button type="button" id="telehealth-mode-btn" data-mode="telehealth" data-loc="telehealth" class="mode-btn p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-slate-300">
+                <p class="text-sm font-bold text-clinical-teal-dark">Video Telehealth (TX)</p>
+                <p class="text-xs text-slate-600 mt-0.5">Encrypted HD Visit</p>
+              </button>
+            </div>
+            <p id="telehealth-ineligible-note" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2.5">
+              Note: Physical exams and pediatric immunizations require an In-Clinic visit. Switch visit type above to book Video Telehealth.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-clinical-border p-6 shadow-xs">
+          <h2 class="text-lg font-extrabold text-clinical-navy mb-4">2. Select Clinician</h2>
+          <div class="grid sm:grid-cols-2 gap-3" id="provider-select-list">
+            {PRACTITIONERS.map((doc, idx) => (
+              <button
+                type="button"
+                data-provider-slug={doc.slug}
+                class:list={[
+                  'provider-btn flex items-center gap-3.5 p-3.5 rounded-xl border text-left transition-all',
+                  idx === 0 ? 'border-clinical-teal bg-teal-50/60 ring-1 ring-clinical-teal' : 'border-slate-200 hover:border-slate-300 bg-white',
+                ]}
+              >
+                <div class={`w-11 h-11 rounded-xl ${doc.accentColor} text-white font-extrabold text-sm flex items-center justify-center shrink-0`}>
+                  {doc.initials}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-clinical-navy truncate">{doc.name}, {doc.credentials}</p>
+                  <p class="text-xs font-semibold text-clinical-teal-dark">{doc.specialty}</p>
+                  <p class="text-[11px] text-slate-500 truncate">{doc.role}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-clinical-border p-6 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-lg font-extrabold text-clinical-navy">3. Pick Date &amp; Available Time Slot</h2>
+            <span id="schedule-hint" class="text-xs text-slate-500 font-medium">Showing upcoming available slots (CST)</span>
+          </div>
+          <div id="date-strip" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6"></div>
+          <div id="time-slots-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-clinical-border p-6 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-lg font-extrabold text-clinical-navy">4. Appointment Reminders &amp; Confirmation</h2>
+            <button
+              type="button"
+              id="fill-sample-booking-btn"
+              class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-clinical-navy transition-colors"
+            >
+              Auto-Fill Sample Patient
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-clinical-bg border border-slate-200 mb-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-clinical-navy mb-2.5">
+              Automated No-Show Prevention Reminders (A2P 10DLC Compliant)
+            </p>
+            <div class="grid sm:grid-cols-3 gap-2.5 text-xs">
+              <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input type="checkbox" id="rem-72h" checked class="rounded text-clinical-teal" />
+                <span class="font-semibold text-slate-700">72-Hr Intake &amp; Prep</span>
+              </label>
+              <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input type="checkbox" id="rem-24h" checked class="rounded text-clinical-teal" />
+                <span class="font-semibold text-slate-700">24-Hr SMS Confirm (C/R)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200 cursor-pointer">
+                <input type="checkbox" id="rem-2h" checked class="rounded text-clinical-teal" />
+                <span class="font-semibold text-slate-700">2-Hr Arrival / Link Alert</span>
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2.5">
+              Message frequency varies. Msg &amp; data rates may apply. Reply <strong>STOP</strong> to opt out, <strong>HELP</strong> for help. See <a href="/privacy-policy/" class="underline">Privacy Policy</a>.
+            </p>
+          </div>
+
+          <form id="confirm-booking-form" class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="book-name" class="block text-xs font-bold text-slate-700 mb-1">Patient Full Name *</label>
+              <input id="book-name" type="text" required placeholder="e.g., Michael Thornton" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="book-phone" class="block text-xs font-bold text-slate-700 mb-1">Mobile Number (for SMS Reminders) *</label>
+              <input id="book-phone" type="tel" required placeholder="(214) 555-0192" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm tabular-nums" />
+            </div>
+            <div>
+              <label for="book-email" class="block text-xs font-bold text-slate-700 mb-1">Email Address *</label>
+              <input id="book-email" type="email" required placeholder="michael.thornton@example.com" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label for="book-reason" class="block text-xs font-bold text-slate-700 mb-1">Reason / Chief Complaint</label>
+              <input id="book-reason" type="text" placeholder="Annual wellness check or symptom summary" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div class="sm:col-span-2 pt-2">
+              <button
+                type="submit"
+                class="w-full bg-clinical-teal hover:bg-clinical-teal-dark text-white font-bold py-3.5 rounded-xl shadow-sm transition-colors"
+              >
+                Confirm Appointment Reservation
+              </button>
+            </div>
+          </form>
+
+          <div id="booking-confirmation" class="hidden mt-6 p-6 rounded-2xl bg-teal-50 border border-teal-200">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-clinical-teal-dark">Reservation Confirmed (Demo)</span>
+              <span id="conf-ref" class="text-xs font-bold text-clinical-navy bg-white px-2.5 py-1 rounded-md border border-teal-200 tabular-nums"></span>
+            </div>
+            <h3 id="conf-summary-title" class="text-lg font-extrabold text-clinical-navy mt-2"></h3>
+            <p id="conf-summary-details" class="text-sm text-slate-700 mt-1"></p>
+            <div class="mt-4 flex flex-wrap gap-3">
+              <a href="/digital-intake/" class="text-xs font-bold bg-clinical-navy text-white px-4 py-2 rounded-lg hover:bg-clinical-slate">
+                Proceed to Digital Intake &rarr;
+              </a>
+              <a href="/patient-portal/" class="text-xs font-bold bg-white text-clinical-navy border border-slate-300 px-4 py-2 rounded-lg hover:bg-slate-50">
+                View in Patient Portal
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+        <div class="bg-white rounded-2xl border border-clinical-border p-6 shadow-xs">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-clinical-teal">Appointment Summary</span>
+          <h3 class="text-lg font-extrabold text-clinical-navy mt-1">Selected Visit Details</h3>
+
+          <dl class="mt-4 space-y-3 text-sm border-t border-slate-100 pt-4">
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Clinician</dt>
+              <dd id="sum-provider" class="font-bold text-clinical-navy text-right"></dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Visit Type</dt>
+              <dd id="sum-type" class="font-semibold text-clinical-navy text-right"></dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Duration</dt>
+              <dd id="sum-duration" class="font-bold text-clinical-teal-dark tabular-nums"></dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Setting</dt>
+              <dd id="sum-mode" class="font-semibold text-clinical-navy text-right"></dd>
+            </div>
+            <div class="flex justify-between gap-2">
+              <dt class="text-slate-500">Date &amp; Time</dt>
+              <dd id="sum-slot" class="font-bold text-clinical-navy text-right tabular-nums"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="bg-clinical-navy text-white rounded-2xl p-6 shadow-md">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-300">Live SMS Reminder Preview</span>
+            <span class="text-[11px] text-slate-400">24h Prior</span>
+          </div>
+          <div class="bg-slate-800/95 border border-slate-700 rounded-xl p-4 text-xs leading-relaxed text-slate-200 space-y-2">
+            <p class="font-bold text-white">{CLINIC_INFO.name}:</p>
+            <p id="sms-preview-body">
+              Reminder: Your visit with Dr. Elena Vance is tomorrow at 9:00 AM CST. Reply C to confirm, R to reschedule, or STOP to opt out.
+            </p>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-3">
+            Reduces front-desk no-shows with automated two-way confirmation and telehealth link delivery.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+
+<script define:vars={{ PRACTITIONERS, APPOINTMENT_TYPES, LOCATIONS, CLINIC_INFO }}>
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialProviderSlug = urlParams.get('provider');
+  const initialTypeId = urlParams.get('type');
+  const initialMode = urlParams.get('mode');
+
+  let state = {
+    visitTypeId: APPOINTMENT_TYPES.some((t) => t.id === initialTypeId) ? initialTypeId : APPOINTMENT_TYPES[0].id,
+    providerSlug: PRACTITIONERS.some((p) => p.slug === initialProviderSlug) ? initialProviderSlug : PRACTITIONERS[0].slug,
+    mode: initialMode === 'telehealth' ? 'telehealth' : 'clinic',
+    locationId: 'preston-hollow',
+    selectedDateIso: '',
+    selectedTime: '09:00 AM',
+  };
+
+  const baseTimes = ['08:30 AM', '09:00 AM', '10:15 AM', '11:00 AM', '01:30 PM', '02:15 PM', '03:30 PM', '04:15 PM'];
+
+  function getCurrentVisitType() {
+    return APPOINTMENT_TYPES.find((t) => t.id === state.visitTypeId) || APPOINTMENT_TYPES[0];
+  }
+
+  function getCurrentProvider() {
+    return PRACTITIONERS.find((p) => p.slug === state.providerSlug) || PRACTITIONERS[0];
+  }
+
+  function getUpcomingDates() {
+    const provider = getCurrentProvider();
+    const allowedDays = state.mode === 'telehealth' ? provider.telehealthDays : provider.clinicDays;
+    const dates = [];
+    const cursor = new Date();
+    cursor.setDate(cursor.getDate() + 1);
+
+    let safety = 0;
+    while (dates.length < 5 && safety < 25) {
+      const dayOfWeek = cursor.getDay();
+      if (allowedDays.includes(dayOfWeek)) {
+        const iso = cursor.toISOString().split('T')[0];
+        const label = cursor.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        dates.push({ iso, label });
+      }
+      cursor.setDate(cursor.getDate() + 1);
+      safety++;
+    }
+    return dates;
+  }
+
+  function renderAll() {
+    const vt = getCurrentVisitType();
+    const doc = getCurrentProvider();
+
+    const noteEl = document.getElementById('telehealth-ineligible-note');
+    if (state.mode === 'telehealth' && !vt.telehealthEligible) {
+      noteEl?.classList.remove('hidden');
+      state.mode = 'clinic';
+    } else {
+      noteEl?.classList.add('hidden');
+    }
+
+    document.querySelectorAll('.visit-type-btn').forEach((btn) => {
+      const active = btn.getAttribute('data-visit-id') === vt.id;
+      btn.className = active
+        ? 'visit-type-btn text-left p-4 rounded-xl border border-clinical-teal bg-teal-50/60 ring-1 ring-clinical-teal transition-all'
+        : 'visit-type-btn text-left p-4 rounded-xl border border-slate-200 hover:border-slate-300 bg-white transition-all';
+    });
+
+    document.getElementById('duration-badge').textContent = `${vt.durationMinutes} min visit`;
+    document.getElementById('visit-prep-text').textContent = vt.prepInstructions;
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      const m = btn.getAttribute('data-mode');
+      const l = btn.getAttribute('data-loc');
+      const active = (state.mode === 'telehealth' && m === 'telehealth') || (state.mode === 'clinic' && m === 'clinic' && l === state.locationId);
+      btn.className = active
+        ? 'mode-btn p-3 rounded-xl border border-clinical-teal bg-teal-50/60 ring-1 ring-clinical-teal text-left transition-all'
+        : 'mode-btn p-3 rounded-xl border border-slate-200 bg-white text-left hover:border-slate-300 transition-all';
+    });
+
+    document.querySelectorAll('.provider-btn').forEach((btn) => {
+      const active = btn.getAttribute('data-provider-slug') === doc.slug;
+      btn.className = active
+        ? 'provider-btn flex items-center gap-3.5 p-3.5 rounded-xl border border-clinical-teal bg-teal-50/60 ring-1 ring-clinical-teal text-left transition-all'
+        : 'provider-btn flex items-center gap-3.5 p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-left transition-all';
+    });
+
+    const dates = getUpcomingDates();
+    if (!dates.some((d) => d.iso === state.selectedDateIso)) {
+      state.selectedDateIso = dates[0]?.iso || '';
+    }
+
+    const dateStrip = document.getElementById('date-strip');
+    dateStrip.innerHTML = dates
+      .map((d) => {
+        const active = d.iso === state.selectedDateIso;
+        return `<button type="button" data-date="${d.iso}" class="date-slot-btn p-3 rounded-xl border text-center text-xs font-bold transition-all ${
+          active
+            ? 'border-clinical-teal bg-clinical-navy text-white'
+            : 'border-slate-200 bg-white text-clinical-navy hover:border-clinical-teal'
+        }">${d.label}</button>`;
+      })
+      .join('');
+
+    document.querySelectorAll('.date-slot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedDateIso = btn.getAttribute('data-date') || '';
+        renderAll();
+      });
+    });
+
+    const slotsGrid = document.getElementById('time-slots-grid');
+    slotsGrid.innerHTML = baseTimes
+      .map((t, index) => {
+        const booked = index === 2 || index === 5;
+        const active = !booked && state.selectedTime === t;
+        if (booked) {
+          return `<button type="button" disabled class="py-2.5 px-3 rounded-xl border border-slate-100 bg-slate-50 text-slate-400 text-xs font-semibold line-through cursor-not-allowed tabular-nums">${t} (Booked)</button>`;
+        }
+        return `<button type="button" data-time="${t}" class="time-slot-btn py-2.5 px-3 rounded-xl border text-xs font-bold tabular-nums transition-all ${
+          active
+            ? 'border-clinical-teal bg-clinical-teal text-white'
+            : 'border-slate-200 bg-white text-clinical-navy hover:border-clinical-teal'
+        }">${t}</button>`;
+      })
+      .join('');
+
+    document.querySelectorAll('.time-slot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedTime = btn.getAttribute('data-time') || '09:00 AM';
+        renderAll();
+      });
+    });
+
+    const activeDateObj = dates.find((d) => d.iso === state.selectedDateIso) || dates[0];
+    const locObj = LOCATIONS.find((l) => l.id === state.locationId) || LOCATIONS[0];
+    const settingLabel = state.mode === 'telehealth' ? 'Texas Video Telehealth' : locObj.shortName;
+
+    document.getElementById('sum-provider').textContent = `${doc.name}, ${doc.credentials}`;
+    document.getElementById('sum-type').textContent = vt.name;
+    document.getElementById('sum-duration').textContent = `${vt.durationMinutes} mins`;
+    document.getElementById('sum-mode').textContent = settingLabel;
+    document.getElementById('sum-slot').textContent = `${activeDateObj ? activeDateObj.label : ''} • ${state.selectedTime}`;
+
+    document.getElementById('sms-preview-body').textContent =
+      `Reminder: Your ${vt.name} (${vt.durationMinutes}m) with ${doc.name} is ${activeDateObj ? activeDateObj.label : 'upcoming'} at ${state.selectedTime} CST (${settingLabel}). Reply C to confirm, R to reschedule, or STOP to opt out.`;
+  }
+
+  document.querySelectorAll('.visit-type-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.visitTypeId = btn.getAttribute('data-visit-id') || APPOINTMENT_TYPES[0].id;
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.getAttribute('data-mode');
+      const l = btn.getAttribute('data-loc');
+      if (m === 'telehealth') {
+        const vt = getCurrentVisitType();
+        if (!vt.telehealthEligible) {
+          state.visitTypeId = 'telehealth-rapid-consult';
+        }
+        state.mode = 'telehealth';
+      } else {
+        state.mode = 'clinic';
+        if (l) state.locationId = l;
+      }
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll('.provider-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.providerSlug = btn.getAttribute('data-provider-slug') || PRACTITIONERS[0].slug;
+      renderAll();
+    });
+  });
+
+  document.getElementById('fill-sample-booking-btn')?.addEventListener('click', () => {
+    document.getElementById('book-name').value = 'Michael Thornton';
+    document.getElementById('book-phone').value = '(214) 555-0192';
+    document.getElementById('book-email').value = 'm.thornton@example.com';
+    document.getElementById('book-reason').value = 'Annual preventive physical & fasting lab panel';
+  });
+
+  document.getElementById('confirm-booking-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('book-name').value.trim() || 'Sample Patient';
+    const doc = getCurrentProvider();
+    const vt = getCurrentVisitType();
+    const refCode = `PHMG-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    document.getElementById('conf-ref').textContent = `Ref: ${refCode}`;
+    document.getElementById('conf-summary-title').textContent = `${vt.name} with ${doc.name}, ${doc.credentials}`;
+    document.getElementById('conf-summary-details').textContent =
+      `Patient: ${name} • Scheduled for ${document.getElementById('sum-slot').textContent} (${document.getElementById('sum-mode').textContent}). Automated SMS & email reminders are queued.`;
+    document.getElementById('booking-confirmation')?.classList.remove('hidden');
+  });
+
+  renderAll();
+</script>

@@ -1,0 +1,40 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CLINIC_INFO } from '../data/clinicData';
+---
+
+<Layout
+  title="Website & SMS Privacy Policy | Preston Hollow Medical Group"
+  description="Website privacy practices, A2P 10DLC SMS appointment reminder disclosures, and data protection standards."
+>
+  <section class="bg-clinical-navy text-white py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Privacy &amp; Communications</span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold mt-2">Website &amp; SMS Privacy Policy</h1>
+      <p class="text-slate-300 mt-2 text-sm">Last Updated: November 2026 &bull; {CLINIC_INFO.name}</p>
+    </div>
+  </section>
+
+  <section class="py-12 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 text-sm text-slate-700 leading-relaxed">
+      <h2 class="text-lg font-extrabold text-clinical-navy">1. Scope &amp; Simulated Demo Notice</h2>
+      <p>
+        This policy governs public website interactions and automated appointment communications for {CLINIC_INFO.name}. All interactive scheduling, intake, and portal modules on this demonstration site run locally in your browser with simulated records.
+      </p>
+
+      <h2 class="text-lg font-extrabold text-clinical-navy">2. A2P 10DLC SMS Appointment Reminder Disclosures</h2>
+      <p>
+        When patients opt in to receive SMS text reminders during appointment scheduling or digital check-in, messages are strictly limited to transactional healthcare notifications (72-hour prep reminders, 24-hour confirmation requests, 2-hour arrival/telehealth links, and prescription/lab readiness alerts).
+      </p>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong>No Third-Party Marketing Sharing:</strong> Mobile phone numbers and SMS opt-in consent data are never sold, rented, or shared with third parties or affiliates for marketing or promotional purposes.</li>
+        <li><strong>Opt-Out &amp; Support:</strong> You may opt out at any time by replying <strong>STOP</strong> to any message, or reply <strong>HELP</strong> for assistance. Message frequency varies; standard carrier message and data rates may apply.</li>
+      </ul>
+
+      <h2 class="text-lg font-extrabold text-clinical-navy">3. Security &amp; Encryption Standards</h2>
+      <p>
+        All production patient portal, digital intake, and video telehealth sessions utilize TLS 1.3 encryption in transit, role-based access controls, and Business Associate Agreements (BAAs) with HIPAA-eligible infrastructure providers.
+      </p>
+    </div>
+  </section>
+</Layout>

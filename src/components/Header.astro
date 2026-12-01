@@ -1,0 +1,150 @@
+---
+import { CLINIC_INFO } from '../data/clinicData';
+
+const currentPath = Astro.url.pathname;
+
+const navLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'Practitioners', href: '/providers/' },
+  { label: 'Services', href: '/services/' },
+  { label: 'Telehealth', href: '/telehealth/' },
+  { label: 'Insurance', href: '/insurance/' },
+  { label: 'Digital Intake', href: '/digital-intake/' },
+  { label: 'About', href: '/about/' },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<!-- Top Clinical Utility Bar -->
+<div class="bg-clinical-navy text-slate-200 text-xs border-b border-slate-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-4">
+      <span class="inline-flex items-center gap-1.5 font-medium text-teal-300">
+        <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+        Accepting New Patients &bull; Dallas &amp; Plano
+      </span>
+      <span class="hidden md:inline text-slate-500">|</span>
+      <span class="hidden md:inline text-slate-300">{CLINIC_INFO.accreditation}</span>
+    </div>
+    <div class="flex items-center gap-4 tabular-nums">
+      <a href="/patient-portal/" class="font-semibold text-white hover:text-teal-300 transition-colors inline-flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+        Patient Portal
+      </a>
+      <span class="text-slate-600">|</span>
+      <a href={`tel:${CLINIC_INFO.mainPhone.replace(/[^0-9]/g, '')}`} class="text-slate-300 hover:text-white transition-colors">
+        Appts: <strong class="text-white">{CLINIC_INFO.mainPhone}</strong>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Sticky Navigation -->
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-clinical-border shadow-xs">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between gap-6 h-24">
+      <!-- 200px Brand Logo Slot -->
+      <a href="/" class="flex items-center shrink-0 focus:outline-none">
+        <img
+          src="/images/preston-hollow-medical-group-logo.avif"
+          alt="Preston Hollow Medical Group Logo"
+          width="200"
+          height="56"
+          loading="eager"
+          decoding="async"
+          class="w-[200px] h-auto max-h-16 object-contain shrink-0"
+        />
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-0.5 shrink-0" aria-label="Primary Navigation">
+        {navLinks.map((link) => (
+          <a
+            href={link.href}
+            class:list={[
+              'px-2.5 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors',
+              isActive(link.href)
+                ? 'bg-teal-50 text-clinical-teal-dark font-semibold'
+                : 'text-slate-700 hover:text-clinical-navy hover:bg-slate-50',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <!-- Desktop CTA Button -->
+      <div class="hidden lg:flex items-center shrink-0">
+        <a
+          href="/appointments/"
+          class="inline-flex items-center gap-2 bg-clinical-teal hover:bg-clinical-teal-dark text-white text-[13px] font-semibold px-4 py-2.5 rounded-lg shadow-xs whitespace-nowrap transition-all"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Book Appointment
+        </a>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobile-menu-btn"
+        type="button"
+        class="lg:hidden inline-flex items-center justify-center p-2.5 rounded-lg text-slate-700 hover:bg-slate-100 focus:outline-none"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Toggle navigation menu"
+      >
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-clinical-border bg-white px-4 pt-3 pb-5 space-y-1">
+    {navLinks.map((link) => (
+      <a
+        href={link.href}
+        class:list={[
+          'block px-3.5 py-2.5 rounded-lg text-sm font-medium',
+          isActive(link.href)
+            ? 'bg-teal-50 text-clinical-teal-dark font-semibold'
+            : 'text-slate-700 hover:bg-slate-50',
+        ]}
+      >
+        {link.label}
+      </a>
+    ))}
+    <div class="pt-3 mt-3 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+      <a
+        href="/patient-portal/"
+        class="text-center border border-slate-300 text-clinical-navy text-sm font-semibold py-2.5 rounded-lg hover:bg-slate-50"
+      >
+        Patient Portal
+      </a>
+      <a
+        href="/appointments/"
+        class="text-center bg-clinical-teal text-white text-sm font-semibold py-2.5 rounded-lg hover:bg-clinical-teal-dark"
+      >
+        Book Visit
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const drawer = document.getElementById('mobile-nav-drawer');
+  btn?.addEventListener('click', () => {
+    const isHidden = drawer?.classList.toggle('hidden');
+    btn.setAttribute('aria-expanded', String(!isHidden));
+  });
+</script>

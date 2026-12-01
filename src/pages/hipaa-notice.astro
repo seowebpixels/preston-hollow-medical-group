@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { CLINIC_INFO } from '../data/clinicData';
+---
+
+<Layout
+  title="HIPAA Notice of Privacy Practices | Preston Hollow Medical Group"
+  description="Notice of Privacy Practices describing how medical information about you may be used and disclosed and how you can access this information."
+>
+  <section class="bg-clinical-navy text-white py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-teal-400">Regulatory Compliance</span>
+      <h1 class="text-3xl sm:text-4xl font-extrabold mt-2">HIPAA Notice of Privacy Practices</h1>
+      <p class="text-slate-300 mt-2 text-sm">Effective Date: January 1, 2026 &bull; {CLINIC_INFO.name}</p>
+    </div>
+  </section>
+
+  <section class="py-12 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 text-sm text-slate-700 leading-relaxed">
+      <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 text-clinical-navy text-xs font-medium">
+        <strong>Demonstration Environment Notice:</strong> This website is an interactive clinical platform demonstration using fictitious data. No real Protected Health Information (PHI) is collected, stored, or transmitted.
+      </div>
+
+      <h2 class="text-lg font-extrabold text-clinical-navy">Our Legal Duty to Protect Health Information</h2>
+      <p>
+        Under the Health Insurance Portability and Accountability Act of 1996 (HIPAA) and Texas Medical Records Privacy Act (HB 300), {CLINIC_INFO.name} is required by law to maintain the privacy of Protected Health Information (PHI), provide you with notice of our legal duties and privacy practices, and notify affected individuals following a breach of unsecured PHI.
+      </p>
+
+      <h2 class="text-lg font-extrabold text-clinical-navy">Permitted Uses &amp; Disclosures (Treatment, Payment &amp; Operations)</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li><strong>Treatment:</strong> Coordinating outpatient consultations, laboratory diagnostics, e-prescriptions, and specialist referrals across our multidisciplinary care team.</li>
+        <li><strong>Payment:</strong> Verifying health plan eligibility, determining copay responsibility, and submitting claims to your designated insurer.</li>
+        <li><strong>Healthcare Operations:</strong> Quality assurance, clinical protocol audits, NCQA Patient-Centered Medical Home accreditation, and appointment reminder communications.</li>
+      </ul>
+
+      <h2 class="text-lg font-extrabold text-clinical-navy">Your Patient Privacy Rights</h2>
+      <ul class="list-disc pl-5 space-y-2">
+        <li>Inspect and obtain an electronic or paper copy of your medical and billing records.</li>
+        <li>Request amendments to inaccurate or incomplete clinical documentation.</li>
+        <li>Request confidential communications (such as alternate phone numbers or portal-only messaging).</li>
+        <li>Obtain an accounting of certain non-routine disclosures of your health information.</li>
+      </ul>
+    </div>
+  </section>
+</Layout>

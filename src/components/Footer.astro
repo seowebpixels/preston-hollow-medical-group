@@ -1,0 +1,99 @@
+---
+import { CLINIC_INFO, LOCATIONS } from '../data/clinicData';
+---
+
+<footer class="bg-clinical-navy text-slate-300 border-t border-slate-800">
+  <!-- Clinical Emergency & Demo Notice Strip -->
+  <div class="bg-slate-900/90 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
+      <p class="text-slate-300">
+        <strong class="text-amber-400">Medical Emergency Notice:</strong> If you are experiencing chest pain, shortness of breath, or a life-threatening emergency, call <strong>911</strong> or go to the nearest emergency room immediately.
+      </p>
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-950 border border-teal-800 text-teal-300 font-medium shrink-0">
+        Interactive Clinical Platform Demo
+      </span>
+    </div>
+  </div>
+
+  <!-- Main Footer Grid -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+    <!-- Column 1: Brand & Accreditations -->
+    <div>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18 3L30 8.5V17.5C30 25.1 24.9 31.8 18 33.5C11.1 31.8 6 25.1 6 17.5V8.5L18 3Z" stroke="#2DD4BF" stroke-width="2" fill="#0F172A"/>
+            <path d="M18 11V25M11 18H25" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="block text-base font-extrabold text-white leading-none">Preston Hollow</span>
+          <span class="block text-[10px] font-semibold uppercase tracking-widest text-teal-400 mt-1">Medical Group</span>
+        </div>
+      </div>
+      <p class="text-sm text-slate-400 leading-relaxed mb-4">
+        Board-certified primary care, internal medicine, pediatrics, endocrinology, and women&rsquo;s health across Dallasâ€“Fort Worth and Texas Telehealth.
+      </p>
+      <div class="text-xs text-slate-400 space-y-1">
+        <p class="text-teal-300 font-semibold">{CLINIC_INFO.accreditation}</p>
+        <p>{CLINIC_INFO.ehrSystem}</p>
+      </div>
+    </div>
+
+    <!-- Column 2: Patient Tools -->
+    <div>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Patient Experience</h3>
+      <ul class="space-y-2.5 text-sm">
+        <li><a href="/appointments/" class="hover:text-teal-300 transition-colors">Interactive Appointment Scheduler</a></li>
+        <li><a href="/providers/" class="hover:text-teal-300 transition-colors">Find a Physician or Specialist</a></li>
+        <li><a href="/telehealth/" class="hover:text-teal-300 transition-colors">Texas Video Telehealth Visits</a></li>
+        <li><a href="/digital-intake/" class="hover:text-teal-300 transition-colors">Pre-Visit Digital Check-In</a></li>
+        <li><a href="/patient-portal/" class="hover:text-teal-300 transition-colors">MyHealth Patient Portal</a></li>
+        <li><a href="/insurance/" class="hover:text-teal-300 transition-colors">Accepted Insurance &amp; Copays</a></li>
+      </ul>
+    </div>
+
+    <!-- Column 3: Clinical Locations -->
+    <div>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-4">DFW Clinic Locations</h3>
+      <div class="space-y-4 text-sm">
+        {LOCATIONS.map((loc) => (
+          <div>
+            <p class="font-semibold text-white">{loc.shortName}</p>
+            <p class="text-slate-400 text-xs mt-0.5">{loc.address}, {loc.cityStateZip}</p>
+            <p class="text-teal-300 text-xs font-medium mt-0.5 tabular-nums">{loc.phone}</p>
+          </div>
+        ))}
+        <div>
+          <p class="font-semibold text-white">24/7 Nurse Triage Line</p>
+          <p class="text-slate-400 text-xs mt-0.5 tabular-nums">{CLINIC_INFO.nurseLinePhone}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Column 4: Practice & Governance -->
+    <div>
+      <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-4">Practice &amp; Compliance</h3>
+      <ul class="space-y-2.5 text-sm">
+        <li><a href="/services/" class="hover:text-teal-300 transition-colors">Clinical Specialties &amp; Lab</a></li>
+        <li><a href="/about/" class="hover:text-teal-300 transition-colors">Leadership &amp; Clinical Governance</a></li>
+        <li><a href="/contact/" class="hover:text-teal-300 transition-colors">Contact &amp; Directions</a></li>
+        <li><a href="/hipaa-notice/" class="hover:text-teal-300 transition-colors">HIPAA Notice of Privacy Practices</a></li>
+        <li><a href="/privacy-policy/" class="hover:text-teal-300 transition-colors">Website &amp; SMS Privacy Policy</a></li>
+        <li><a href="/terms-of-service/" class="hover:text-teal-300 transition-colors">Terms of Service</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Bottom Copyright & Legal Bar -->
+  <div class="border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <p>&copy; {new Date().getFullYear()} {CLINIC_INFO.name}. All rights reserved. Simulated clinical demonstration environment.</p>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="/hipaa-notice/" class="hover:text-white transition-colors">HIPAA Notice</a>
+        <a href="/privacy-policy/" class="hover:text-white transition-colors">Privacy Policy</a>
+        <a href="/terms-of-service/" class="hover:text-white transition-colors">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
