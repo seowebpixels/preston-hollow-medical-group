@@ -2,10 +2,11 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
-export default defineConfig({
+export default defineConfig({ 
   site: 'https://preston-hollow-medical.pages.dev',
+  output: "static",
   integrations: [sitemap()],
   vite: {
-    plugins: [tailwindcss()],
+  plugins: [tailwindcss()],
   },
 });
