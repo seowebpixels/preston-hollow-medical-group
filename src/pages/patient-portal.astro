@@ -1,246 +1,798 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { PORTAL_DEMO_PATIENT } from '../data/clinicData';
+import { CLINIC_INFO } from '../data/clinicData';
 ---
 
 <Layout
-  title="MyHealth Patient Portal Prototype | Preston Hollow Medical Group"
-  description="Interactive patient portal prototype showcasing lab results with reference ranges, prescription refill requests, secure care team messaging, and telehealth check-in."
+  title="MyHealth Patient Portal | Preston Hollow Medical Group"
+  description="Secure patient portal registration, two-factor authentication, pre-visit clinical questionnaire, lab results, and Texas telehealth waiting room."
 >
-  <section class="bg-clinical-navy text-white py-12 lg:py-14">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <section class="bg-clinical-navy text-white border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
       <div>
-        <span class="text-xs font-bold uppercase tracking-widest text-teal-400">EHR Integration Prototype</span>
-        <h1 class="text-3xl sm:text-5xl font-extrabold mt-2">MyHealth Patient Portal</h1>
-        <p class="text-slate-300 mt-2 max-w-2xl">
-          Demonstrates how patients review annotated lab results, request medication refills, message their care team, and join telehealth visits.
+        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-300 mb-2">
+          HIPAA-Encrypted Patient Access
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">MyHealth Patient Portal</h1>
+        <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
+          Access annotated lab results, request medication refills, message your clinical care team, and enter your virtual telehealth room.
         </p>
       </div>
-      <button
-        type="button"
-        id="quick-launch-portal-btn"
-        class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-sm font-bold px-5 py-3 rounded-xl shadow-md shrink-0"
-      >
-        Launch Demo Chart ({PORTAL_DEMO_PATIENT.fullName})
-      </button>
+      <div id="header-session-actions" class="hidden items-center gap-3 shrink-0">
+        <span id="header-user-badge" class="text-xs font-semibold bg-slate-800 border border-slate-700 text-teal-300 px-3.5 py-2 rounded-lg"></span>
+        <button id="portal-signout-btn" type="button" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg border border-slate-700">
+          Sign Out
+        </button>
+      </div>
     </div>
   </section>
 
-  <section class="py-12 bg-clinical-bg">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div id="portal-login-card" class="max-w-md mx-auto bg-white rounded-2xl border border-clinical-border p-8 shadow-sm">
-        <span class="text-xs font-bold uppercase tracking-wider text-clinical-teal">Simulated Patient Sign-In</span>
-        <h2 class="text-2xl font-extrabold text-clinical-navy mt-1">Access Patient Chart</h2>
-        <p class="text-xs text-slate-500 mt-2">
-          Fictitious sample record pre-loaded for demonstration purposes. Click below to enter directly.
-        </p>
-
-        <div class="mt-5 p-4 rounded-xl bg-clinical-bg border border-slate-200 text-xs space-y-1">
-          <p><strong>Sample Patient:</strong> {PORTAL_DEMO_PATIENT.fullName}</p>
-          <p><strong>MRN:</strong> <span class="tabular-nums">{PORTAL_DEMO_PATIENT.mrn}</span> &bull; <strong>DOB:</strong> {PORTAL_DEMO_PATIENT.dob}</p>
-          <p><strong>Primary Care:</strong> {PORTAL_DEMO_PATIENT.pcp}</p>
-        </div>
-
-        <button
-          type="button"
-          id="enter-portal-btn"
-          class="mt-6 w-full bg-clinical-navy hover:bg-clinical-slate text-white font-bold py-3.5 rounded-xl text-sm transition-colors"
-        >
-          Sign In to Simulated Chart &rarr;
-        </button>
-      </div>
-
-      <div id="portal-workspace" class="hidden space-y-6">
-        <div class="bg-white rounded-2xl border border-clinical-border p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <h2 class="text-2xl font-extrabold text-clinical-navy">{PORTAL_DEMO_PATIENT.fullName}</h2>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700 tabular-nums">MRN: {PORTAL_DEMO_PATIENT.mrn}</span>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-teal-50 text-clinical-teal-dark">Active Demo Record</span>
-            </div>
-            <p class="text-xs text-slate-600 mt-1">
-              {PORTAL_DEMO_PATIENT.dob} &bull; <strong>PCP:</strong> {PORTAL_DEMO_PATIENT.pcp} &bull; <strong>Allergies:</strong> {PORTAL_DEMO_PATIENT.allergies.join(', ')}
-            </p>
+  <section class="py-12 bg-clinical-bg min-h-[70vh]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="portal-auth-gateway" class="max-w-3xl mx-auto">
+        <div class="bg-white rounded-2xl border border-clinical-border shadow-xs overflow-hidden">
+          <div class="grid grid-cols-2 border-b border-clinical-border bg-slate-50">
+            <button id="tab-signin" type="button" class="py-4 px-6 text-sm font-bold text-clinical-navy bg-white border-b-2 border-clinical-teal">
+              Existing Patient Sign In
+            </button>
+            <button id="tab-register" type="button" class="py-4 px-6 text-sm font-semibold text-slate-600 hover:text-clinical-navy">
+              New Patient Registration
+            </button>
           </div>
-          <div class="bg-clinical-bg border border-slate-200 rounded-xl p-3.5 text-xs">
-            <p class="font-bold text-clinical-navy">Next Visit: {PORTAL_DEMO_PATIENT.upcomingAppointment.date} at {PORTAL_DEMO_PATIENT.upcomingAppointment.time}</p>
-            <p class="text-slate-600 mt-0.5">{PORTAL_DEMO_PATIENT.upcomingAppointment.mode} &bull; <span class="text-clinical-teal-dark font-semibold">{PORTAL_DEMO_PATIENT.upcomingAppointment.reminderStatus}</span></p>
-          </div>
-        </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-tab="labs" class="portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-clinical-navy text-white">Lab Results</button>
-          <button type="button" data-tab="meds" class="portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-clinical-border text-clinical-navy">Medications &amp; Refills</button>
-          <button type="button" data-tab="messages" class="portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-clinical-border text-clinical-navy">Care Team Messages</button>
-          <button type="button" data-tab="telehealth" class="portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-clinical-border text-clinical-navy">Telehealth Waiting Room</button>
-        </div>
-
-        <div id="tab-labs" class="portal-panel bg-white rounded-2xl border border-clinical-border p-6 space-y-4">
-          <h3 class="text-lg font-extrabold text-clinical-navy">Recent Laboratory Results (Nov 24, 2026)</h3>
-          <div class="grid md:grid-cols-2 gap-4">
-            {PORTAL_DEMO_PATIENT.labResults.map((lab) => (
-              <div class="rounded-xl border border-slate-200 p-4 bg-clinical-bg/50">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <p class="font-bold text-clinical-navy text-sm">{lab.testName}</p>
-                    <p class="text-[11px] text-slate-500">Ref Range: <span class="tabular-nums">{lab.referenceRange}</span></p>
-                  </div>
-                  <span class:list={[
-                    'text-xs font-bold px-2.5 py-0.5 rounded-full',
-                    lab.status === 'Borderline Low' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900',
-                  ]}>
-                    {lab.status}
-                  </span>
-                </div>
-                <p class="text-2xl font-extrabold text-clinical-navy mt-3 tabular-nums">
-                  {lab.value} <span class="text-sm font-semibold text-slate-500">{lab.unit}</span>
-                </p>
-                <p class="text-xs text-slate-600 mt-2 leading-relaxed"><strong>Physician Note:</strong> {lab.clinicianNote}</p>
+          <div id="panel-signin" class="p-6 sm:p-10">
+            <h2 class="text-xl font-bold text-clinical-navy">Sign In to Your Health Record</h2>
+            <p class="text-sm text-slate-600 mt-1 mb-6">Enter your patient-chosen username and password.</p>
+            <form id="signin-form" class="space-y-5" novalidate>
+              <div>
+                <label for="signin-username" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Patient Username</label>
+                <input id="signin-username" type="text" placeholder="e.g., SarahJ" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-clinical-navy" required />
               </div>
-            ))}
+              <div>
+                <label for="signin-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Password</label>
+                <input id="signin-password" type="password" placeholder="Enter your portal password" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-clinical-navy" required />
+              </div>
+              <div id="signin-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-medium text-rose-800"></div>
+              <button type="submit" class="w-full bg-clinical-teal hover:bg-clinical-teal-dark text-white font-semibold text-sm py-3.5 rounded-xl">
+                Sign In to MyHealth Portal
+              </button>
+            </form>
+            <div class="mt-6 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+              <span>Need help? Call {CLINIC_INFO.mainPhone}</span>
+              <button id="switch-to-register-link" type="button" class="font-semibold text-clinical-teal-dark hover:underline">
+                Create a new patient account &rarr;
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div id="tab-meds" class="portal-panel hidden bg-white rounded-2xl border border-clinical-border p-6 space-y-4">
-          <h3 class="text-lg font-extrabold text-clinical-navy">Active Prescriptions &amp; Refill Requests</h3>
-          <div class="space-y-4">
-            {PORTAL_DEMO_PATIENT.medications.map((med, i) => (
-              <div class="rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <p class="font-bold text-clinical-navy text-sm">{med.name}</p>
-                  <p class="text-xs text-slate-600 mt-1">{med.sig}</p>
-                  <p class="text-[11px] text-slate-500 mt-1">
-                    Prescribed by {med.prescriber} &bull; {med.pharmacy} &bull; <strong class="tabular-nums">{med.refillsRemaining} refills remaining</strong>
-                  </p>
+          <div id="panel-register" class="hidden p-6 sm:p-10">
+            <div class="mb-8">
+              <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                <span id="step-indicator-1" class="text-clinical-teal-dark">1. Credentials</span>
+                <span id="step-indicator-2">2. 2FA Verify</span>
+                <span id="step-indicator-3">3. Health Intake</span>
+                <span id="step-indicator-4">4. Complete</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="wizard-progress-bar" class="h-full bg-clinical-teal transition-all duration-300" style="width: 25%"></div>
+              </div>
+            </div>
+
+            <div id="reg-stage-1" class="space-y-5">
+              <div>
+                <h2 class="text-xl font-bold text-clinical-navy">Create Your Portal Credentials</h2>
+                <p class="text-sm text-slate-600 mt-1">Choose a memorable username instead of an email address.</p>
+              </div>
+              <div>
+                <label for="reg-username" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Choose Your Username *</label>
+                <input id="reg-username" type="text" placeholder="e.g., SarahJ" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-clinical-navy" />
+                <p id="username-feedback" class="mt-1.5 text-xs text-slate-500">6&ndash;20 characters. Letters, numbers, dots, or underscores only.</p>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="reg-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700">Create Password *</label>
+                  <button id="toggle-passwords-btn" type="button" class="text-xs font-semibold text-clinical-teal-dark hover:underline">Show Passwords</button>
                 </div>
-                <button
-                  type="button"
-                  data-med-index={i}
-                  class="refill-btn shrink-0 bg-clinical-teal hover:bg-clinical-teal-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
-                >
-                  Request Refill
+                <input id="reg-password" type="password" placeholder="10+ chars, uppercase, lowercase, number & symbol" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-clinical-navy" />
+                <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                  <span id="rule-len" class="text-slate-500">&bull; 10+ characters</span>
+                  <span id="rule-upper" class="text-slate-500">&bull; Uppercase letter</span>
+                  <span id="rule-lower" class="text-slate-500">&bull; Lowercase letter</span>
+                  <span id="rule-num" class="text-slate-500">&bull; At least 1 number</span>
+                  <span id="rule-sym" class="text-slate-500">&bull; Special symbol (!@#$)</span>
+                </div>
+              </div>
+              <div>
+                <label for="reg-password-confirm" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Confirm Password *</label>
+                <input id="reg-password-confirm" type="password" placeholder="Re-enter your exact password" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-clinical-navy" />
+                <p id="password-match-feedback" class="mt-1.5 text-xs text-slate-500">Both password fields must match identically.</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="reg-mobile" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Mobile Phone (SMS 2FA) *</label>
+                  <input id="reg-mobile" type="tel" placeholder="(214) 555-0192" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-clinical-navy" />
+                </div>
+                <div>
+                  <label for="reg-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Contact Email *</label>
+                  <input id="reg-email" type="email" placeholder="patient@example.com" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-clinical-navy" />
+                </div>
+              </div>
+              <button id="btn-to-stage-2" type="button" disabled class="w-full bg-clinical-teal disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-clinical-teal-dark text-white font-semibold text-sm py-3.5 rounded-xl">
+                Verify Mobile &amp; Continue to 2FA &rarr;
+              </button>
+            </div>
+
+            <div id="reg-stage-2" class="hidden space-y-6">
+              <div>
+                <h2 class="text-xl font-bold text-clinical-navy">Verify Your 6-Digit Security Code</h2>
+                <p class="text-sm text-slate-600 mt-1">Sent to <strong id="display-2fa-mobile" class="text-clinical-navy"></strong> (no health data sent via SMS).</p>
+              </div>
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-center justify-between gap-3">
+                <div class="text-xs text-slate-600">
+                  <strong>Simulated SMS:</strong> Preston Hollow Medical Group code: <strong id="sim-2fa-code" class="font-mono text-clinical-teal-dark">482910</strong>
+                </div>
+                <button id="autofill-2fa-btn" type="button" class="text-xs font-semibold bg-white border border-slate-300 px-3 py-1.5 rounded-lg">Auto-Fill</button>
+              </div>
+              <div>
+                <label for="reg-2fa-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">6-Digit Code *</label>
+                <input id="reg-2fa-input" type="text" maxlength="6" placeholder="482910" class="w-full sm:w-64 rounded-xl border border-slate-300 px-4 py-3 text-lg font-mono tracking-widest" />
+              </div>
+              <label class="flex items-start gap-3 text-xs text-slate-600">
+                <input id="reg-trust-device" type="checkbox" checked class="mt-0.5 rounded border-slate-300" />
+                <span><strong class="text-clinical-navy">Remember this trusted device for 30 days</strong> (new devices trigger 2FA).</span>
+              </label>
+              <div id="stage2-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-medium text-rose-800"></div>
+              <div class="flex items-center justify-between gap-4">
+                <button id="btn-back-stage-1" type="button" class="px-5 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">&larr; Back</button>
+                <button id="btn-to-stage-3" type="button" class="flex-1 bg-clinical-teal hover:bg-clinical-teal-dark text-white font-semibold text-sm py-3.5 rounded-xl">
+                  Confirm 2FA &amp; Start Questionnaire &rarr;
                 </button>
               </div>
-            ))}
+            </div>
+
+            <form id="reg-stage-3-form" class="hidden space-y-5" novalidate>
+              <h2 class="text-xl font-bold text-clinical-navy">New Patient Clinical Questionnaire</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                  <label for="q-fullname" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Legal Full Name *</label>
+                  <input id="q-fullname" type="text" placeholder="Sarah Jenkins" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" required />
+                </div>
+                <div>
+                  <label for="q-dob" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Date of Birth *</label>
+                  <input id="q-dob" type="date" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" required />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="q-bloodtype" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Blood Type (If Known)</label>
+                  <select id="q-bloodtype" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white">
+                    <option value="Unknown / Not Sure">Unknown / Not Sure</option>
+                    <option value="O+">O Positive (O+)</option>
+                    <option value="O-">O Negative (O-)</option>
+                    <option value="A+">A Positive (A+)</option>
+                    <option value="A-">A Negative (A-)</option>
+                    <option value="B+">B Positive (B+)</option>
+                    <option value="B-">B Negative (B-)</option>
+                    <option value="AB+">AB Positive (AB+)</option>
+                    <option value="AB-">AB Negative (AB-)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="q-weight" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Current Weight (lbs)</label>
+                  <input id="q-weight" type="number" min="1" max="999" step="0.1" placeholder="e.g., 165" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="q-clinic" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Preferred Clinic *</label>
+                  <select id="q-clinic" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm bg-white">
+                    <option value="Preston Hollow (Dallas) — Dr. Elena Vance, MD">Preston Hollow (Dallas) &mdash; Dr. Elena Vance, MD</option>
+                    <option value="Plano (Legacy West) — Dr. Marcus Thorne, MD">Plano (Legacy West) &mdash; Dr. Marcus Thorne, MD</option>
+                    <option value="Texas Video Telehealth">Texas Video Telehealth</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="q-insurance" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Insurance Carrier &amp; ID</label>
+                  <input id="q-insurance" type="text" placeholder="BCBS TX • #W904821" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label for="q-reason" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Primary Reason for Visit *</label>
+                <input id="q-reason" type="text" placeholder="Annual physical, lab review, blood pressure" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" required />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="q-allergies" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Known Allergies</label>
+                  <textarea id="q-allergies" rows="2" placeholder="Penicillin or NKDA" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm"></textarea>
+                </div>
+                <div>
+                  <label for="q-medications" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Current Medications</label>
+                  <textarea id="q-medications" rows="2" placeholder="Lisinopril 10mg daily" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm"></textarea>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="q-conditions" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Active Conditions</label>
+                  <input id="q-conditions" type="text" placeholder="Hypertension, None" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label for="q-emergency" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Emergency Contact *</label>
+                  <input id="q-emergency" type="text" placeholder="David Jenkins • (214) 555-0144" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm" required />
+                </div>
+              </div>
+              <div id="stage3-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-medium text-rose-800"></div>
+              <div class="flex items-center justify-between gap-4">
+                <button id="btn-back-stage-2" type="button" class="px-5 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700">&larr; Back</button>
+                <button type="submit" class="flex-1 bg-clinical-teal hover:bg-clinical-teal-dark text-white font-semibold text-sm py-3.5 rounded-xl">
+                  Submit Questionnaire &amp; Complete Registration
+                </button>
+              </div>
+            </form>
+
+            <div id="reg-stage-4" class="hidden text-center py-6 space-y-5">
+              <h2 class="text-2xl font-extrabold text-clinical-navy">Registration &amp; Clinical Intake Submitted</h2>
+              <p class="text-sm text-slate-600 max-w-xl mx-auto">
+                Welcome, <strong id="confirm-patient-name" class="text-clinical-navy"></strong> (<strong id="confirm-username" class="font-mono text-clinical-teal-dark"></strong>). Your intake has been sent to <strong id="confirm-clinic" class="text-clinical-navy"></strong> for clinician review.
+              </p>
+              <button id="btn-enter-dashboard" type="button" class="bg-clinical-teal hover:bg-clinical-teal-dark text-white font-semibold text-sm px-7 py-3.5 rounded-xl">
+                Enter MyHealth Patient Dashboard &rarr;
+              </button>
+            </div>
           </div>
-          <p id="refill-status-msg" class="hidden text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3"></p>
+        </div>
+      </div>
+      <!-- ========================================================= -->
+      <!-- VIEW 2: CLINICIAN-MANAGED MYHEALTH DASHBOARD              -->
+      <!-- ========================================================= -->
+      <div id="portal-dashboard" class="hidden space-y-8">
+        <!-- Patient Banner -->
+        <div class="bg-white rounded-2xl border border-clinical-border p-6 sm:p-7 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div>
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 id="dash-patient-name" class="text-2xl font-extrabold text-clinical-navy">Patient Record</h2>
+              <span id="dash-mrn" class="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200">
+                MRN: PHMG-884210
+              </span>
+              <span class="text-xs font-semibold bg-teal-50 text-clinical-teal-dark px-2.5 py-1 rounded-md border border-teal-200">
+                Active Clinical Chart
+              </span>
+            </div>
+            <p id="dash-patient-meta" class="text-xs sm:text-sm text-slate-600 mt-2"></p>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3.5 text-xs space-y-1 shrink-0">
+            <p class="font-bold text-clinical-navy">Care Team Status: Intake Received</p>
+            <p class="text-slate-600">Clinical chart maintained by your assigned physician &amp; nursing staff</p>
+          </div>
         </div>
 
-        <div id="tab-messages" class="portal-panel hidden bg-white rounded-2xl border border-clinical-border p-6 space-y-5">
-          <h3 class="text-lg font-extrabold text-clinical-navy">Secure Clinical Messaging</h3>
-          <div id="message-thread" class="space-y-3">
-            {PORTAL_DEMO_PATIENT.messages.map((m) => (
-              <div class="p-4 rounded-xl border border-slate-200 bg-clinical-bg/60">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span class="font-bold text-clinical-navy">{m.from} <span class="font-normal text-slate-500">({m.role})</span></span>
-                  <span class="text-slate-400 tabular-nums">{m.timestamp}</span>
-                </div>
-                <p class="text-xs font-bold text-clinical-teal-dark mt-1">{m.subject}</p>
-                <p class="text-sm text-slate-700 mt-1.5 leading-relaxed">{m.body}</p>
-              </div>
-            ))}
+        <!-- Dashboard Navigation Tabs -->
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" data-dash-tab="labs" class="dash-tab-btn bg-clinical-navy text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+            Lab Results
+          </button>
+          <button type="button" data-dash-tab="meds" class="dash-tab-btn bg-white border border-clinical-border text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+            Medications &amp; Refills
+          </button>
+          <button type="button" data-dash-tab="messages" class="dash-tab-btn bg-white border border-clinical-border text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+            Care Team Messages
+          </button>
+          <button type="button" data-dash-tab="telehealth" class="dash-tab-btn bg-white border border-clinical-border text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors">
+            Telehealth Waiting Room
+          </button>
+        </div>
+
+        <!-- TAB 1: LAB RESULTS -->
+        <div id="dash-panel-labs" class="dash-panel bg-white rounded-2xl border border-clinical-border p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <h3 class="text-lg font-bold text-clinical-navy">Annotated Laboratory Panels</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Posted and reviewed by your Preston Hollow Medical Group clinician.</p>
+            </div>
+            <span class="text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">Synced with Clinical EHR</span>
           </div>
 
-          <form id="portal-msg-form" class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row gap-3">
-            <input
-              id="portal-msg-input"
-              type="text"
+          <div id="dash-labs-list" class="space-y-4">
+            <div class="rounded-xl border border-slate-200 p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-bold text-clinical-navy text-sm">Baseline Intake &amp; Diagnostic Orders Pending</h4>
+                <span class="text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-md">
+                  Awaiting Clinician Review
+                </span>
+              </div>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                Your new patient intake questionnaire has been queued for physician review. Once your provider orders and reviews your Comprehensive Metabolic Panel (CMP), Lipid Panel, or HbA1c, annotated results will appear here automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: MEDICATIONS & REFILLS -->
+        <div id="dash-panel-meds" class="dash-panel hidden bg-white rounded-2xl border border-clinical-border p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="text-lg font-bold text-clinical-navy">Active Medications &amp; Refill Requests</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Reconciled by your physician from your intake questionnaire and e-prescribing record.</p>
+          </div>
+          <div id="dash-meds-list" class="space-y-4"></div>
+        </div>
+
+        <!-- TAB 3: CARE TEAM MESSAGES -->
+        <div id="dash-panel-messages" class="dash-panel hidden bg-white rounded-2xl border border-clinical-border p-6 sm:p-8 shadow-xs space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <h3 class="text-lg font-bold text-clinical-navy">Secure Care Team Messaging</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Direct HIPAA-encrypted messaging with your assigned physician and clinical nurse coordinator.</p>
+          </div>
+
+          <div id="dash-messages-list" class="space-y-4">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-clinical-navy">Clinical Intake Coordinator &bull; Preston Hollow Medical Group</span>
+                <span class="text-slate-500">Just now</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Welcome to MyHealth. We have received your registration and new patient questionnaire. Our clinical team is verifying your details and will post any pre-visit lab orders or care notes directly to your chart.
+              </p>
+            </div>
+          </div>
+
+          <form id="patient-message-form" class="pt-2 space-y-3">
+            <label for="patient-msg-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+              Send a Non-Urgent Message to Your Care Team
+            </label>
+            <textarea
+              id="patient-msg-input"
+              rows="3"
+              placeholder="Ask a follow-up question about your upcoming visit, lab prep, or prescription..."
+              class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-clinical-navy focus:border-clinical-teal focus:outline-none"
               required
-              placeholder="Write a non-urgent question to Dr. Elena Vance's care team..."
-              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
-            />
-            <button type="submit" class="bg-clinical-navy hover:bg-clinical-slate text-white text-sm font-bold px-5 py-2.5 rounded-xl shrink-0">
-              Send Secure Message
+            ></textarea>
+            <button type="submit" class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors">
+              Send Encrypted Message
             </button>
           </form>
         </div>
 
-        <div id="tab-telehealth" class="portal-panel hidden bg-white rounded-2xl border border-clinical-border p-6 space-y-4">
-          <h3 class="text-lg font-extrabold text-clinical-navy">Virtual Waiting Room &amp; Pre-Call Readiness</h3>
-          <p class="text-sm text-slate-600">
-            Scheduled Visit: <strong>{PORTAL_DEMO_PATIENT.upcomingAppointment.date} at {PORTAL_DEMO_PATIENT.upcomingAppointment.time}</strong> with {PORTAL_DEMO_PATIENT.upcomingAppointment.provider}.
-          </p>
-          <div class="grid sm:grid-cols-3 gap-4 text-xs">
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-              <p class="font-bold text-emerald-900">Camera &amp; Microphone</p>
-              <p class="text-emerald-700 mt-1">Ready (Simulated HD Check Passed)</p>
+        <!-- TAB 4: TELEHEALTH WAITING ROOM -->
+        <div id="dash-panel-telehealth" class="dash-panel hidden bg-white rounded-2xl border border-clinical-border p-6 sm:p-8 shadow-xs space-y-6">
+          <div>
+            <h3 class="text-lg font-bold text-clinical-navy">Virtual Waiting Room &amp; Pre-Call Readiness</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Texas-licensed video consultations require physical presence within the State of Texas at the time of your appointment.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl bg-teal-50/70 border border-teal-200 p-4">
+              <p class="text-xs font-bold text-clinical-navy">Camera &amp; Microphone</p>
+              <p class="text-xs text-teal-800 mt-1">Ready (Simulated HD Check Passed)</p>
             </div>
-            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
-              <p class="font-bold text-emerald-900">Texas Location Check</p>
-              <p class="text-emerald-700 mt-1">Verified within State of Texas</p>
+            <div class="rounded-xl bg-teal-50/70 border border-teal-200 p-4">
+              <p class="text-xs font-bold text-clinical-navy">Texas Location Check</p>
+              <p class="text-xs text-teal-800 mt-1">Verified within State of Texas</p>
             </div>
-            <div class="p-4 rounded-xl bg-clinical-bg border border-slate-200">
-              <p class="font-bold text-clinical-navy">Encryption Protocol</p>
-              <p class="text-slate-600 mt-1">TLS 1.3 / HIPAA Video Session</p>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+              <p class="text-xs font-bold text-clinical-navy">Encryption Protocol</p>
+              <p class="text-xs text-slate-600 mt-1">TLS 1.3 / HIPAA Video Session</p>
             </div>
           </div>
-          <button
-            type="button"
-            id="join-waiting-room-btn"
-            class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-sm font-bold px-6 py-3 rounded-xl"
-          >
-            Enter Virtual Waiting Room (Demo)
-          </button>
-          <p id="waiting-room-status" class="hidden text-xs font-bold text-clinical-teal-dark bg-teal-50 border border-teal-200 rounded-xl px-4 py-3">
-            You are checked into the virtual waiting room. Dr. Elena Vance&rsquo;s clinical room will notify you at 9:25 AM CST.
-          </p>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <button id="enter-waiting-room-btn" type="button" class="bg-clinical-teal hover:bg-clinical-teal-dark text-white text-sm font-semibold px-6 py-3 rounded-xl transition-colors">
+              Check Into Virtual Waiting Room
+            </button>
+            <a href="/appointments/" class="text-xs font-semibold text-clinical-teal-dark hover:underline">
+              Need to schedule a telehealth visit first? Book here &rarr;
+            </a>
+          </div>
+
+          <div id="waiting-room-status" class="hidden rounded-xl bg-teal-50 border border-teal-200 px-4 py-3 text-xs font-medium text-teal-900">
+            You are checked into the virtual waiting room. Your assigned clinician will admit you when your session begins.
+          </div>
         </div>
       </div>
+
     </div>
   </section>
-</Layout>
 
-<script>
-  function openWorkspace() {
-    document.getElementById('portal-login-card')?.classList.add('hidden');
-    document.getElementById('portal-workspace')?.classList.remove('hidden');
-  }
+  <script>
+    const REGISTRY_KEY = 'phmg_patient_registry';
+    const SESSION_KEY = 'phmg_active_session';
 
-  document.getElementById('enter-portal-btn')?.addEventListener('click', openWorkspace);
-  document.getElementById('quick-launch-portal-btn')?.addEventListener('click', openWorkspace);
+    const authGateway = document.getElementById('portal-auth-gateway');
+    const dashboardView = document.getElementById('portal-dashboard');
+    const headerSessionActions = document.getElementById('header-session-actions');
+    const headerUserBadge = document.getElementById('header-user-badge');
+    const signoutBtn = document.getElementById('portal-signout-btn');
 
-  document.querySelectorAll('.portal-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const target = tab.getAttribute('data-tab');
-      document.querySelectorAll('.portal-tab').forEach((t) => {
-        const active = t.getAttribute('data-tab') === target;
-        t.className = active
-          ? 'portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-clinical-navy text-white'
-          : 'portal-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white border border-clinical-border text-clinical-navy';
-      });
-      document.querySelectorAll('.portal-panel').forEach((panel) => {
-        panel.classList.toggle('hidden', panel.id !== 'tab-' + target);
-      });
+    const tabSignin = document.getElementById('tab-signin');
+    const tabRegister = document.getElementById('tab-register');
+    const panelSignin = document.getElementById('panel-signin');
+    const panelRegister = document.getElementById('panel-register');
+    const switchToRegisterLink = document.getElementById('switch-to-register-link');
+
+    const regStage1 = document.getElementById('reg-stage-1');
+    const regStage2 = document.getElementById('reg-stage-2');
+    const regStage3Form = document.getElementById('reg-stage-3-form');
+    const regStage4 = document.getElementById('reg-stage-4');
+    const progressBar = document.getElementById('wizard-progress-bar');
+
+    const regUsername = document.getElementById('reg-username') as HTMLInputElement;
+    const regPassword = document.getElementById('reg-password') as HTMLInputElement;
+    const regPasswordConfirm = document.getElementById('reg-password-confirm') as HTMLInputElement;
+    const regMobile = document.getElementById('reg-mobile') as HTMLInputElement;
+    const regEmail = document.getElementById('reg-email') as HTMLInputElement;
+    const togglePasswordsBtn = document.getElementById('toggle-passwords-btn');
+    const usernameFeedback = document.getElementById('username-feedback');
+    const passwordMatchFeedback = document.getElementById('password-match-feedback');
+    const btnToStage2 = document.getElementById('btn-to-stage-2') as HTMLButtonElement;
+
+    const ruleLen = document.getElementById('rule-len');
+    const ruleUpper = document.getElementById('rule-upper');
+    const ruleLower = document.getElementById('rule-lower');
+    const ruleNum = document.getElementById('rule-num');
+    const ruleSym = document.getElementById('rule-sym');
+
+    let generated2FACode = '482910';
+    let pendingRegistration: any = null;
+
+    function getRegistry(): Record<string, any> {
+      try {
+        return JSON.parse(localStorage.getItem(REGISTRY_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveRegistry(data: Record<string, any>) {
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(data));
+    }
+
+    function setWizardStep(step: number) {
+      [regStage1, regStage2, regStage3Form, regStage4].forEach((el) => el?.classList.add('hidden'));
+      const widths = ['25%', '50%', '75%', '100%'];
+      if (progressBar) progressBar.style.width = widths[step - 1] || '25%';
+
+      for (let i = 1; i <= 4; i++) {
+        const ind = document.getElementById(`step-indicator-${i}`);
+        if (ind) {
+          ind.className = i <= step ? 'text-clinical-teal-dark' : 'text-slate-400';
+        }
+      }
+
+      if (step === 1) regStage1?.classList.remove('hidden');
+      if (step === 2) regStage2?.classList.remove('hidden');
+      if (step === 3) regStage3Form?.classList.remove('hidden');
+      if (step === 4) regStage4?.classList.remove('hidden');
+    }
+
+    function showAuthTab(mode: 'signin' | 'register') {
+      if (mode === 'signin') {
+        panelSignin?.classList.remove('hidden');
+        panelRegister?.classList.add('hidden');
+        tabSignin!.className = 'py-4 px-6 text-sm font-bold text-clinical-navy bg-white border-b-2 border-clinical-teal transition-colors';
+        tabRegister!.className = 'py-4 px-6 text-sm font-semibold text-slate-600 hover:text-clinical-navy transition-colors';
+      } else {
+        panelSignin?.classList.add('hidden');
+        panelRegister?.classList.remove('hidden');
+        tabRegister!.className = 'py-4 px-6 text-sm font-bold text-clinical-navy bg-white border-b-2 border-clinical-teal transition-colors';
+        tabSignin!.className = 'py-4 px-6 text-sm font-semibold text-slate-600 hover:text-clinical-navy transition-colors';
+        setWizardStep(1);
+      }
+    }
+
+    tabSignin?.addEventListener('click', () => showAuthTab('signin'));
+    tabRegister?.addEventListener('click', () => showAuthTab('register'));
+    switchToRegisterLink?.addEventListener('click', () => showAuthTab('register'));
+
+    togglePasswordsBtn?.addEventListener('click', () => {
+      const isPassword = regPassword.type === 'password';
+      regPassword.type = isPassword ? 'text' : 'password';
+      regPasswordConfirm.type = isPassword ? 'text' : 'password';
+      togglePasswordsBtn.textContent = isPassword ? 'Hide Passwords' : 'Show Passwords';
     });
-  });
 
-  document.querySelectorAll('.refill-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const card = btn.closest('div');
-      const medTitle = (card && card.querySelector('p')?.textContent) || 'Medication';
-      const msgEl = document.getElementById('refill-status-msg');
-      if (msgEl) {
-        msgEl.textContent = '? Refill request submitted (Demo) for ' + medTitle + '. Sent to CVS Pharmacy #07412 for approval.';
-        msgEl.classList.remove('hidden');
+    function validateStage1() {
+      const uname = regUsername.value.trim();
+      const pwd = regPassword.value;
+      const confirmPwd = regPasswordConfirm.value;
+      const mobile = regMobile.value.trim();
+      const email = regEmail.value.trim();
+
+      const registry = getRegistry();
+      const unameValidFormat = /^[a-zA-Z0-9._]{6,20}$/.test(uname);
+      const unameTaken = Boolean(registry[uname.toLowerCase()]);
+
+      if (!uname) {
+        usernameFeedback!.textContent = '6–20 characters. Letters, numbers, dots, or underscores only (no spaces).';
+        usernameFeedback!.className = 'mt-1.5 text-xs text-slate-500';
+      } else if (!unameValidFormat) {
+        usernameFeedback!.textContent = 'Username must be 6–20 characters (letters, numbers, dots, or underscores; no spaces or @ symbols).';
+        usernameFeedback!.className = 'mt-1.5 text-xs font-medium text-rose-600';
+      } else if (unameTaken) {
+        usernameFeedback!.textContent = 'That username is already registered. Please choose another.';
+        usernameFeedback!.className = 'mt-1.5 text-xs font-medium text-rose-600';
+      } else {
+        usernameFeedback!.textContent = `Username "${uname}" is available.`;
+        usernameFeedback!.className = 'mt-1.5 text-xs font-semibold text-teal-700';
+      }
+
+      const hasLen = pwd.length >= 10;
+      const hasUpper = /[A-Z]/.test(pwd);
+      const hasLower = /[a-z]/.test(pwd);
+      const hasNum = /[0-9]/.test(pwd);
+      const hasSym = /[^A-Za-z0-9]/.test(pwd);
+
+      const updateRule = (el: HTMLElement | null, ok: boolean, label: string) => {
+        if (!el) return;
+        el.textContent = `${ok ? '✓' : '•'} ${label}`;
+        el.className = ok ? 'text-teal-700 font-semibold flex items-center gap-1.5' : 'text-slate-500 flex items-center gap-1.5';
+      };
+
+      updateRule(ruleLen, hasLen, '10+ characters');
+      updateRule(ruleUpper, hasUpper, 'Uppercase letter');
+      updateRule(ruleLower, hasLower, 'Lowercase letter');
+      updateRule(ruleNum, hasNum, 'At least 1 number');
+      updateRule(ruleSym, hasSym, 'Special symbol (!@#$)');
+
+      const passwordStrong = hasLen && hasUpper && hasLower && hasNum && hasSym;
+      const passwordsMatch = pwd.length > 0 && pwd === confirmPwd;
+
+      if (!confirmPwd) {
+        passwordMatchFeedback!.textContent = 'Both password fields must match identically before proceeding.';
+        passwordMatchFeedback!.className = 'mt-1.5 text-xs text-slate-500';
+      } else if (!passwordsMatch) {
+        passwordMatchFeedback!.textContent = 'Passwords do not match yet. Please re-check both fields.';
+        passwordMatchFeedback!.className = 'mt-1.5 text-xs font-semibold text-rose-600';
+      } else {
+        passwordMatchFeedback!.textContent = '✓ Passwords match.';
+        passwordMatchFeedback!.className = 'mt-1.5 text-xs font-semibold text-teal-700';
+      }
+
+      const contactReady = mobile.length >= 7 && email.includes('@');
+      btnToStage2.disabled = !(unameValidFormat && !unameTaken && passwordStrong && passwordsMatch && contactReady);
+    }
+
+    [regUsername, regPassword, regPasswordConfirm, regMobile, regEmail].forEach((input) => {
+      input?.addEventListener('input', validateStage1);
+    });
+
+    btnToStage2?.addEventListener('click', () => {
+      generated2FACode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('sim-2fa-code')!.textContent = generated2FACode;
+      document.getElementById('display-2fa-mobile')!.textContent = regMobile.value.trim();
+
+      pendingRegistration = {
+        username: regUsername.value.trim(),
+        password: regPassword.value,
+        mobile: regMobile.value.trim(),
+        email: regEmail.value.trim(),
+      };
+      setWizardStep(2);
+    });
+
+    document.getElementById('autofill-2fa-btn')?.addEventListener('click', () => {
+      (document.getElementById('reg-2fa-input') as HTMLInputElement).value = generated2FACode;
+    });
+
+    document.getElementById('btn-back-stage-1')?.addEventListener('click', () => setWizardStep(1));
+
+    document.getElementById('btn-to-stage-3')?.addEventListener('click', () => {
+      const codeEntered = (document.getElementById('reg-2fa-input') as HTMLInputElement).value.trim();
+      const errBox = document.getElementById('stage2-error');
+      if (codeEntered !== generated2FACode) {
+        errBox!.textContent = 'Invalid 6-digit verification code. Click "Auto-Fill" above or enter the exact code shown.';
+        errBox!.classList.remove('hidden');
+        return;
+      }
+      errBox?.classList.add('hidden');
+      setWizardStep(3);
+    });
+
+    document.getElementById('btn-back-stage-2')?.addEventListener('click', () => setWizardStep(2));
+
+    regStage3Form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fullName = (document.getElementById('q-fullname') as HTMLInputElement).value.trim();
+      const dob = (document.getElementById('q-dob') as HTMLInputElement).value;
+      const bloodType = (document.getElementById('q-bloodtype') as HTMLSelectElement).value;
+      const weightRaw = (document.getElementById('q-weight') as HTMLInputElement).value.trim();
+      const weight = weightRaw ? `${weightRaw} lbs` : 'Not recorded';
+      const clinic = (document.getElementById('q-clinic') as HTMLSelectElement).value;
+      const insurance = (document.getElementById('q-insurance') as HTMLInputElement).value.trim() || 'Self-Pay / Pending Verification';
+      const reason = (document.getElementById('q-reason') as HTMLInputElement).value.trim();
+      const allergies = (document.getElementById('q-allergies') as HTMLTextAreaElement).value.trim() || 'No Known Drug Allergies (NKDA)';
+      const medications = (document.getElementById('q-medications') as HTMLTextAreaElement).value.trim();
+      const conditions = (document.getElementById('q-conditions') as HTMLInputElement).value.trim() || 'None reported';
+      const emergency = (document.getElementById('q-emergency') as HTMLInputElement).value.trim();
+      const errBox = document.getElementById('stage3-error');
+
+      if (!fullName || !dob || !reason || !emergency) {
+        errBox!.textContent = 'Please complete all required clinical intake fields (*): Full Name, Date of Birth, Primary Reason, and Emergency Contact.';
+        errBox!.classList.remove('hidden');
+        return;
+      }
+      errBox?.classList.add('hidden');
+
+      const mrn = `PHMG-${Math.floor(100000 + Math.random() * 900000)}`;
+      const patientRecord = {
+        ...pendingRegistration,
+        mrn,
+        fullName,
+        dob,
+        bloodType,
+        clinic,
+        insurance,
+        reason,
+        allergies,
+        medications,
+        conditions,
+        emergency,
+        registeredAt: new Date().toISOString(),
+        clinicianLabs: [],
+        clinicianMessages: [],
+      };
+
+      const registry = getRegistry();
+      registry[pendingRegistration.username.toLowerCase()] = patientRecord;
+      saveRegistry(registry);
+      localStorage.setItem(SESSION_KEY, pendingRegistration.username.toLowerCase());
+
+      document.getElementById('confirm-patient-name')!.textContent = fullName;
+      document.getElementById('confirm-username')!.textContent = pendingRegistration.username;
+      document.getElementById('confirm-clinic')!.textContent = clinic;
+      setWizardStep(4);
+    });
+
+    function renderDashboard(patient: any) {
+      authGateway?.classList.add('hidden');
+      dashboardView?.classList.remove('hidden');
+      headerSessionActions?.classList.remove('hidden');
+      headerSessionActions?.classList.add('flex');
+      headerUserBadge!.textContent = `Signed in as ${patient.username}`;
+
+      document.getElementById('dash-patient-name')!.textContent = patient.fullName;
+      document.getElementById('dash-mrn')!.textContent = `MRN: ${patient.mrn}`;
+      document.getElementById('dash-patient-meta')!.textContent =
+        `DOB: ${patient.dob} • Blood Type: ${patient.bloodType || 'Unknown'} • Weight: ${patient.weight || 'Not recorded'} • Allergies: ${patient.allergies}`;
+
+      const medsList = document.getElementById('dash-meds-list');
+      if (medsList) {
+        if (patient.medications) {
+          medsList.innerHTML = `
+            <div class="rounded-xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p class="font-bold text-clinical-navy text-sm">${patient.medications}</p>
+                <p class="text-xs text-slate-500 mt-1">Reported on New Patient Questionnaire &bull; Pending Physician E-Prescribe Reconciliation</p>
+              </div>
+              <span class="text-xs font-semibold bg-teal-50 text-clinical-teal-dark border border-teal-200 px-3 py-1 rounded-full shrink-0">
+                Intake Recorded
+              </span>
+            </div>
+          `;
+        } else {
+          medsList.innerHTML = `
+            <div class="rounded-xl border border-slate-200 p-5 text-xs text-slate-600">
+              No active medications listed on intake. Prescriptions issued by your Preston Hollow physician will appear here for one-click pharmacy refills.
+            </div>
+          `;
+        }
+      }
+
+      if (Array.isArray(patient.clinicianLabs) && patient.clinicianLabs.length > 0) {
+        const labsList = document.getElementById('dash-labs-list');
+        if (labsList) {
+          labsList.innerHTML = patient.clinicianLabs
+            .map(
+              (lab: any) => `
+              <div class="rounded-xl border border-slate-200 p-5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="font-bold text-clinical-navy text-sm">${lab.panelName}</h4>
+                  <span class="text-xs font-semibold bg-teal-50 text-clinical-teal-dark px-2.5 py-0.5 rounded-md">${lab.status}</span>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed">${lab.notes}</p>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+
+      if (Array.isArray(patient.clinicianMessages) && patient.clinicianMessages.length > 0) {
+        const msgsList = document.getElementById('dash-messages-list');
+        patient.clinicianMessages.forEach((m: any) => {
+          const item = document.createElement('div');
+          item.className = 'rounded-xl bg-white border border-teal-200 p-4';
+          item.innerHTML = `
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-bold text-clinical-teal-dark">${m.sender || 'Assigned Physician'}</span>
+              <span class="text-slate-500">${m.timestamp || 'Clinician Update'}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+          `;
+          item.querySelector('p')!.textContent = m.body;
+          msgsList?.appendChild(item);
+        });
+      }
+    }
+
+    document.getElementById('btn-enter-dashboard')?.addEventListener('click', () => {
+      const activeKey = localStorage.getItem(SESSION_KEY);
+      const registry = getRegistry();
+      if (activeKey && registry[activeKey]) {
+        renderDashboard(registry[activeKey]);
       }
     });
-  });
 
-  document.getElementById('portal-msg-form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('portal-msg-input');
-    const text = (input && input.value && input.value.trim()) || '';
-    if (!text) return;
-    const thread = document.getElementById('message-thread');
-    const item = document.createElement('div');
-    item.className = 'p-4 rounded-xl border border-teal-200 bg-teal-50/40';
-    item.innerHTML = '<div class="flex justify-between text-xs"><span class="font-bold text-clinical-navy">Sarah Jenkins (Patient)</span><span class="text-slate-400">Just now (Demo)</span></div><p class="text-sm text-slate-700 mt-1.5"></p>';
-    item.querySelector('p').textContent = text;
-    thread?.appendChild(item);
-    input.value = '';
-  });
+    document.getElementById('signin-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const uname = (document.getElementById('signin-username') as HTMLInputElement).value.trim().toLowerCase();
+      const pwd = (document.getElementById('signin-password') as HTMLInputElement).value;
+      const errBox = document.getElementById('signin-error');
+      const registry = getRegistry();
+      const account = registry[uname];
 
-  document.getElementById('join-waiting-room-btn')?.addEventListener('click', () => {
-    document.getElementById('waiting-room-status')?.classList.remove('hidden');
-  });
-</script>
+      if (!account || account.password !== pwd) {
+        errBox!.textContent = 'Invalid username or password. If you are a new patient, switch to "New Patient Registration" above to create your credentials.';
+        errBox!.classList.remove('hidden');
+        return;
+      }
+
+      errBox?.classList.add('hidden');
+      localStorage.setItem(SESSION_KEY, uname);
+      renderDashboard(account);
+    });
+
+    signoutBtn?.addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      dashboardView?.classList.add('hidden');
+      authGateway?.classList.remove('hidden');
+      headerSessionActions?.classList.add('hidden');
+      showAuthTab('signin');
+    });
+
+    document.querySelectorAll('.dash-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-dash-tab');
+        document.querySelectorAll('.dash-tab-btn').forEach((b) => {
+          b.className = 'dash-tab-btn bg-white border border-clinical-border text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors';
+        });
+        btn.className = 'dash-tab-btn bg-clinical-navy text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors';
+
+        document.querySelectorAll('.dash-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`dash-panel-${target}`)?.classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('patient-message-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('patient-msg-input') as HTMLTextAreaElement;
+      const msg = input.value.trim();
+      if (!msg) return;
+      const list = document.getElementById('dash-messages-list');
+      const item = document.createElement('div');
+      item.className = 'rounded-xl bg-teal-50/60 border border-teal-200 p-4';
+      item.innerHTML = `
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-bold text-clinical-navy">You (Sent to Clinical Care Team)</span>
+          <span class="text-slate-500">Just now</span>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+      `;
+      item.querySelector('p')!.textContent = msg;
+      list?.appendChild(item);
+      input.value = '';
+    });
+
+    document.getElementById('enter-waiting-room-btn')?.addEventListener('click', () => {
+      document.getElementById('waiting-room-status')?.classList.remove('hidden');
+    });
+
+    const savedSession = localStorage.getItem(SESSION_KEY);
+    if (savedSession) {
+      const registry = getRegistry();
+      if (registry[savedSession]) {
+        renderDashboard(registry[savedSession]);
+      }
+    }
+  </script>
+</Layout>
